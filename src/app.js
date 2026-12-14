@@ -30,11 +30,11 @@ export function createApp(config) {
    * the same state and the last save drops the other change. The lock is
    * short and waits briefly, so two quick changes both succeed.
    */
-  async function updateState(change) {
+  async function updateState(change, { tries = 20, delay = 25 } = {}) {
     let claimed = false;
-    for (let attempt = 0; attempt < 20 && !claimed; attempt += 1) {
+    for (let attempt = 0; attempt < tries && !claimed; attempt += 1) {
       claimed = await store.lock(stateLock, 10);
-      if (!claimed) await wait(25);
+      if (!claimed) await wait(delay);
     }
     if (!claimed) {
       throw new HttpError(409, "Another change is in progress. Try again.");
@@ -311,6 +311,9 @@ export function createApp(config) {
       return json(res, 409, { error: "This post is already being published." });
     }
 
+    // Keep the lock when a sent post cannot be saved. The lock then stops a
+    // second press from posting the same text again.
+    let keepLock = false;
     try {
       const state = await store.load();
       const post = state.posts.find((item) => item.id === id);
@@ -331,30 +334,45 @@ export function createApp(config) {
       );
 
       // Merge into the latest state, not the copy from before the network
-      // calls. A post created in the meantime must not be lost.
-      const saved = await updateState((next) => {
-        const target = next.posts.find((item) => item.id === id);
-        if (!target) return null;
+      // calls. A post created in the meantime must not be lost. The post is
+      // already public at this point, so wait longer than usual for the lock.
+      let saved;
+      try {
+        saved = await updateState(
+          (next) => {
+            const target = next.posts.find((item) => item.id === id);
+            if (!target) return null;
 
-        target.results = [
-          ...(target.results || []).filter((result) => result.ok),
-          ...results,
-        ];
-        target.status = target.results.every((result) => result.ok)
-          ? "published"
-          : target.results.some((result) => result.ok)
-            ? "partial"
-            : "failed";
-        if (target.results.some((result) => result.ok)) {
-          target.publishedAt = target.publishedAt || new Date().toISOString();
-        }
-        return target;
-      });
+            target.results = [
+              ...(target.results || []).filter((result) => result.ok),
+              ...results,
+            ];
+            target.status = target.results.every((result) => result.ok)
+              ? "published"
+              : target.results.some((result) => result.ok)
+                ? "partial"
+                : "failed";
+            if (target.results.some((result) => result.ok)) {
+              target.publishedAt = target.publishedAt || new Date().toISOString();
+            }
+            return target;
+          },
+          { tries: 80, delay: 150 },
+        );
+      } catch (error) {
+        keepLock = true;
+        console.error("Could not save the publish result:", error);
+        return json(res, 503, {
+          error:
+            "The post was sent, but the result could not be saved. Check the Page and Instagram. Do not publish again for a minute.",
+          results,
+        });
+      }
 
       if (!saved) return json(res, 404, { error: "That post does not exist." });
       return json(res, 200, { post: viewPost(saved) });
     } finally {
-      await store.unlock(lockName);
+      if (!keepLock) await store.unlock(lockName);
     }
   }
 

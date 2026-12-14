@@ -337,6 +337,48 @@ test("two publishes at once never post twice", async (t) => {
   assert.deepEqual(codes, [200, 409]);
 });
 
+test("a busy state lock does not lose the publish result", async (t) => {
+  const base = memoryStore(demoState());
+  let busyTries = 0;
+  const store = {
+    load: base.load,
+    save: base.save,
+    unlock: base.unlock,
+    peek: base.peek,
+    lock: async (name, ttl) => {
+      // The state lock is busy for the first few tries, as it is when another
+      // write overlaps the publish. The result must still be saved.
+      if (name === "state" && busyTries > 0) {
+        busyTries -= 1;
+        return false;
+      }
+      return base.lock(name, ttl);
+    },
+  };
+
+  const app = await start(makeConfig({ store, demo: true }));
+  t.after(() => app.close());
+
+  const post = await createPost(app.base, {
+    facebook: "Facebook text",
+    instagram: "Instagram text",
+    image: "https://fenora.pro/images/desk-crm.jpg",
+  });
+
+  busyTries = 5;
+  const response = await fetch(`${app.base}/api/posts/${post.id}/publish`, {
+    method: "POST",
+    headers: agent,
+  });
+
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.post.status, "published");
+
+  const saved = store.peek().posts.find((item) => item.id === post.id);
+  assert.equal(saved.status, "published");
+});
+
 test("demo mode publishes to both platforms", async (t) => {
   const app = await start(
     makeConfig({ store: memoryStore(demoState()), demo: true }),
