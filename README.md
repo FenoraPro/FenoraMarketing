@@ -13,7 +13,7 @@ No X. No cost per post. Facebook and Instagram publishing is free.
 ## What is inside
 
 ```
-api/[...path].js     the Vercel function (same router as the local server)
+api/index.js         the one Vercel function (same router as the local server)
 server.js            local server, no dependencies
 src/app.js           routes, sessions, publish orchestration
 src/meta.js          Meta OAuth, token exchange, Page discovery
@@ -22,6 +22,7 @@ src/posts.js         validation and limits
 src/auth.js          signed cookies and signed OAuth state
 src/store.js         Redis REST store, file store for local use
 src/state.js         state shape
+src/vercel.js        adapter from Vercel's web Request/Response to the app
 public/              the two-page screen, plain HTML, CSS and JS
 content/style.md     the Fenora voice guide for posts
 test/                tests with a fake network
@@ -29,19 +30,20 @@ test/                tests with a fake network
 
 No build step. No npm packages.
 
-## Deploy in six steps
+## Deploy in seven steps
 
-### 1. Make the GitHub project
+### 1. The GitHub project
 
-Create a new empty repository. Upload the contents of this folder (not the
-folder itself) to the repository root. Commit.
+The code lives in `FenoraPro/FenoraMarketing`, on the `main` branch. Every
+push to `main` starts a new deploy.
 
 ### 2. Make the Vercel project
 
-1. Go to <https://vercel.com/new> and import the repository.
+1. Go to <https://vercel.com/new> and import `FenoraPro/FenoraMarketing`.
 2. Framework preset: **Other**.
-3. Build command: leave empty. Output directory: leave empty.
-4. Deploy. Vercel serves `public/` and turns `api/[...path].js` into a function.
+3. Build command: leave empty. Output directory: `public` (set in `vercel.json`).
+4. Deploy. Vercel serves `public/` and turns `api/index.js` into one function.
+   A rewrite in `vercel.json` sends every `/api/...` path to that function.
 5. Copy the production URL, for example `https://fenora-posts.vercel.app`.
 
 If the deploy asks for a framework, "Other" is correct. There is nothing to
@@ -49,10 +51,10 @@ build.
 
 ### 3. Add the database
 
-1. In the Vercel project: **Storage**, **Create**, **Upstash Redis**.
+1. In the Vercel project: **Storage**, **Marketplace**, **Upstash for Redis**.
 2. Choose the free plan, create it, and **connect it to this project**.
 3. Vercel adds `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
-   (or the older `KV_REST_API_*` names). The app reads both.
+   (or the `KV_REST_API_*` names). The app reads both pairs.
 
 Without this, state would be lost between requests on Vercel.
 
@@ -105,7 +107,19 @@ Optional:
 
 Redeploy after adding the variables.
 
-### 6. Connect the accounts
+### 6. Check the deployment
+
+Open `https://YOUR-DOMAIN/api/health`. It must return:
+
+```json
+{ "ok": true, "demo": false, "meta": true, "problems": [] }
+```
+
+If `ok` is false, the `problems` list names the missing setting. If `meta` is
+false, `META_APP_ID` or `META_APP_SECRET` is missing. Add it in Vercel, then
+redeploy. A redeploy is needed after every environment change.
+
+### 7. Connect the accounts
 
 1. Open the site.
 2. Sign in with `UI_PASSWORD`.
@@ -126,9 +140,9 @@ If you connect one, the other can share the same Page.
 - **Image URL**: a public `https://` link. Instagram needs it.
 - **Alt text**: optional, used by Instagram.
 
-Saving makes a draft. **Publish** sends it. Each platform reports its own
-result, and the result stays visible on the post. A failure on one does not
-block the other.
+Saving makes a draft. **Publish** asks for confirmation, then sends it. Each
+platform reports its own result, and the result stays visible on the post. A
+failure on one does not block the other.
 
 - **Edit** changes a draft or a failed post.
 - Publishing again only retries the platform that failed. A post that is fully
@@ -151,6 +165,11 @@ block the other.
 |---|---|
 | Facebook | 63,206 characters |
 | Instagram | 2,200 characters |
+
+The list keeps the latest 200 posts. Remove old posts when it fills.
+
+A slow publish can reach the 60-second Vercel limit. If a publish reports a
+timeout, check the platform before you publish again.
 
 ## The agent API
 
@@ -186,6 +205,9 @@ curl -sS -X PUT "$URL/api/posts/POST_ID" \
   -d '{"facebook":"The corrected text."}'
 ```
 
+A PUT keeps every field you do not send. Send an empty string to clear a
+field.
+
 Publish it:
 
 ```bash
@@ -217,7 +239,7 @@ cp .env.example .env
 npm start
 ```
 
-Open <http://localhost:3000>. Without Redis values, state is kept in
+The app reads `.env` when it starts. Open <http://localhost:3000>. Without Redis values, state is kept in
 `.data/state.json`.
 
 To try the whole flow without a Meta app, run:
@@ -227,7 +249,7 @@ MOCK_META=1 npm start
 ```
 
 Demo mode fakes the Meta login and the publish result. It is for local use
-only. Never set `MOCK_META` on Vercel.
+only. The app ignores `MOCK_META` when it runs on Vercel.
 
 Run the tests:
 
@@ -239,6 +261,8 @@ The optional browser check drives the screen in demo mode. It needs Playwright
 and a running server:
 
 ```bash
+npm i --no-save playwright
+npx playwright install chromium
 MOCK_META=1 npm start          # terminal 1
 node test/ui-check.mjs http://127.0.0.1:3000 YOUR_UI_PASSWORD   # terminal 2
 ```
@@ -261,6 +285,8 @@ connect again.
 | Message | Fix |
 |---|---|
 | `Sign in first.` | The cookie expired. Sign in again. |
+| `This page is unavailable` / `500 FUNCTION_INVOCATION_FAILED` | Open `/api/health`. Add the settings it lists, then redeploy. If it says `ok: true`, open the Vercel logs. |
+| An API path returns `404` | The deployment is old. Redeploy the latest commit, which has `api/index.js` and the rewrite. |
 | `Meta is not configured` | Add `META_APP_ID` and `META_APP_SECRET`, then redeploy. |
 | `URL Blocked` from Meta | The redirect URI in the Meta app does not match the site exactly. Add both callback URLs. |
 | `No Facebook Page was returned` | You need a Page, and admin access to it. |
@@ -268,7 +294,7 @@ connect again.
 | `Instagram accepts JPEG images only` | Upload a `.jpg`, or use a JPEG link. |
 | `Instagram rejected the image` | Use a JPEG between 4:5 and 1.91:1, under 8 MB. |
 | `Invalid OAuth access token` | Connect the account again. |
-| `Storage is not configured` | Add the Upstash Redis integration to the project. |
+| `Redis is not configured` / `Storage is not reachable` | Connect the Upstash Redis integration, check its environment variables, then redeploy. |
 | `Too many tries` | Wait 10 minutes, then sign in. |
 
 Meta also offers Page Publishing Authorization. If Meta asks the Page owner to

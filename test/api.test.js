@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
+import { signState } from "../src/auth.js";
 import { emptyState } from "../src/state.js";
+import { fakeFetch, resetFetch } from "./helpers.js";
 
 function memoryStore(initial = emptyState()) {
   let state = structuredClone(initial);
@@ -252,6 +254,65 @@ test("a draft can be edited; a published post cannot", async (t) => {
   assert.equal(blocked.status, 409);
 });
 
+test("a partial edit keeps the fields it does not name", async (t) => {
+  const app = await start(makeConfig());
+  t.after(() => app.close());
+
+  const post = await createPost(app.base, {
+    name: "Full post",
+    facebook: "Facebook text",
+    instagram: "Instagram text",
+    image: "https://fenora.pro/images/desk-crm.jpg",
+    alt: "The desk",
+  });
+
+  const edited = await fetch(`${app.base}/api/posts/${post.id}`, {
+    method: "PUT",
+    headers: { ...agent, "content-type": "application/json" },
+    body: JSON.stringify({ facebook: "New Facebook text" }),
+  });
+  assert.equal(edited.status, 200);
+  const body = await edited.json();
+
+  assert.equal(body.post.facebook, "New Facebook text");
+  assert.equal(body.post.instagram, "Instagram text");
+  assert.equal(body.post.image, "https://fenora.pro/images/desk-crm.jpg");
+  assert.equal(body.post.alt, "The desk");
+  assert.deepEqual(body.post.platforms, ["facebook", "instagram"]);
+});
+
+test("two creates at the same time both survive", async (t) => {
+  const app = await start(makeConfig());
+  t.after(() => app.close());
+
+  const create = (name) =>
+    fetch(`${app.base}/api/posts`, {
+      method: "POST",
+      headers: { ...agent, "content-type": "application/json" },
+      body: JSON.stringify({
+        name,
+        facebook: "Facebook text",
+        instagram: "Instagram text",
+        image: "https://fenora.pro/images/desk-crm.jpg",
+      }),
+    });
+
+  const responses = await Promise.all([create("First"), create("Second")]);
+  assert.deepEqual(
+    responses.map((response) => response.status).sort(),
+    [201, 201],
+  );
+
+  const state = await (
+    await fetch(`${app.base}/api/state`, { headers: agent })
+  ).json();
+  assert.equal(state.posts.length, 2);
+  assert.deepEqual(
+    state.posts.map((post) => post.name).sort(),
+    ["First", "Second"],
+  );
+});
+
 test("two publishes at once never post twice", async (t) => {
   const app = await start(
     makeConfig({ store: memoryStore(demoState()), demo: true }),
@@ -423,6 +484,63 @@ test("a configured app sends the browser to Meta with the right callback", async
   );
   assert.match(location.searchParams.get("scope"), /instagram_content_publish/);
   assert.ok(location.searchParams.get("state"));
+});
+
+test("the Meta callback stores the Page and its token", async (t) => {
+  const config = makeConfig({
+    meta: {
+      appId: "app-1",
+      appSecret: "secret-1",
+      graphVersion: "v27.0",
+      pageId: "",
+      instagramId: "",
+    },
+    store: memoryStore(),
+  });
+  const app = await start(config);
+  t.after(() => app.close());
+  t.after(() => resetFetch());
+
+  const calls = fakeFetch((call) => {
+    const url = new URL(call.url);
+    if (url.pathname.endsWith("/oauth/access_token")) {
+      if (url.searchParams.get("grant_type")) {
+        return { body: { access_token: "long-token", expires_in: 5_184_000 } };
+      }
+      return { body: { access_token: "short-token" } };
+    }
+    if (url.pathname.endsWith("/me/accounts")) {
+      return {
+        body: {
+          data: [
+            {
+              id: "page-1",
+              name: "Fenora Page",
+              access_token: "page-token",
+              instagram_business_account: { id: "ig-1", username: "fenora" },
+            },
+          ],
+        },
+      };
+    }
+    return { status: 404, body: { error: { message: "Unexpected call" } } };
+  });
+
+  const state = signState({ platform: "facebook" }, config.sessionSecret);
+  const response = await fetch(
+    `${app.base}/api/auth/facebook/callback?code=code-1&state=${encodeURIComponent(state)}`,
+    { redirect: "manual" },
+  );
+
+  assert.equal(response.status, 302);
+  assert.match(response.headers.get("location"), /connected=facebook/);
+
+  const saved = app.store.peek();
+  assert.equal(saved.facebook.pageId, "page-1");
+  assert.equal(saved.meta.pages[0].accessToken, "page-token");
+  assert.equal(saved.meta.pages[0].instagram.id, "ig-1");
+  assert.ok(saved.meta.expiresAt > Date.now());
+  assert.equal(calls.length, 3);
 });
 
 test("demo connect creates both accounts", async (t) => {

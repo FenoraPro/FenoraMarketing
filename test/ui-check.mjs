@@ -13,6 +13,7 @@ const password = process.argv[3] || "testpass";
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
+page.on("dialog", (dialog) => dialog.accept());
 const errors = [];
 page.on("console", (message) => {
   if (message.type() === "error") errors.push(message.text());

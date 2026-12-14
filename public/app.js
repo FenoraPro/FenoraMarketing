@@ -102,6 +102,12 @@ function platformText(post) {
   return names.join(" · ");
 }
 
+function platformName(key) {
+  if (key === "facebook") return "Facebook";
+  if (key === "instagram") return "Instagram";
+  return key;
+}
+
 function statusText(status) {
   return (
     {
@@ -137,6 +143,7 @@ function renderPosts() {
     if (post.status !== "published") {
       const publish = node("button", { type: "button", text: "Publish" });
       publish.addEventListener("click", async () => {
+        if (!confirm(`Publish "${post.name}" now?`)) return;
         setBusy(publish, true);
         notice("Publishing…");
         try {
@@ -153,12 +160,12 @@ function renderPosts() {
               .filter((row) => row.ok)
               .map((row) => row.platform);
             notice(
-              `Published on ${done.join(", ")}. ${failed.platform} failed: ${failed.error}`,
+              `Published on ${done.map(platformName).join(", ")}. ${platformName(failed.platform)} failed: ${failed.error}`,
               true,
             );
           } else {
             notice(
-              `Not published. ${failed.platform}: ${failed.error}`,
+              `Not published. ${platformName(failed.platform)}: ${failed.error}`,
               true,
             );
           }
@@ -210,8 +217,8 @@ function renderPosts() {
         node("li", {
           class: row.ok ? "" : "bad",
           text: row.ok
-            ? `${row.platform}: posted${row.url ? ` — ${row.url}` : ""}`
-            : `${row.platform}: ${row.error}`,
+            ? `${platformName(row.platform)}: posted${row.url ? ` — ${row.url}` : ""}`
+            : `${platformName(row.platform)}: ${row.error}`,
         }),
       );
     }
@@ -404,7 +411,9 @@ $("login-form").addEventListener("submit", async (event) => {
 $("signout").addEventListener("click", async () => {
   await api("/api/logout", { method: "POST" });
   state = { posts: [], accounts: null, demo: false };
+  closeComposer();
   show(false);
+  notice("");
 });
 
 for (const button of $("nav").querySelectorAll("button")) {

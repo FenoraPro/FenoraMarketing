@@ -21,6 +21,34 @@ const LOGIN_MAX_TRIES = 8;
 export function createApp(config) {
   const store = config.store || createStore(config);
   const loginTries = new Map();
+  const stateLock = "state";
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /**
+   * Every change is load, change, save. Without a lock, two requests can load
+   * the same state and the last save drops the other change. The lock is
+   * short and waits briefly, so two quick changes both succeed.
+   */
+  async function updateState(change) {
+    let claimed = false;
+    for (let attempt = 0; attempt < 20 && !claimed; attempt += 1) {
+      claimed = await store.lock(stateLock, 10);
+      if (!claimed) await wait(25);
+    }
+    if (!claimed) {
+      throw new HttpError(409, "Another change is in progress. Try again.");
+    }
+
+    try {
+      const state = await store.load();
+      const result = await change(state);
+      await store.save(state);
+      return result;
+    } finally {
+      await store.unlock(stateLock);
+    }
+  }
 
   function authMode(req) {
     const header = String(req.headers.authorization || "");
@@ -40,6 +68,14 @@ export function createApp(config) {
 
     try {
       const path = url.pathname;
+
+      if (path === "/api/health" && req.method === "GET") {
+        return json(res, 200, {
+          ok: true,
+          demo: config.demo,
+          meta: Boolean(config.meta.appId && config.meta.appSecret),
+        });
+      }
 
       if (path === "/api/session" && req.method === "GET") {
         return json(res, 200, {
@@ -74,12 +110,12 @@ export function createApp(config) {
       }
 
       if (path === "/api/posts" && req.method === "POST") {
-        const state = await store.load();
         const post = buildPost(await readJson(req));
-        state.posts.unshift(post);
-        // Keep the stored state small enough for a single Redis value.
-        state.posts = state.posts.slice(0, 200);
-        await store.save(state);
+        await updateState((state) => {
+          state.posts.unshift(post);
+          // Keep the stored state small enough for a single Redis value.
+          state.posts = state.posts.slice(0, 200);
+        });
         return json(res, 201, { post: viewPost(post) });
       }
 
@@ -93,15 +129,15 @@ export function createApp(config) {
         return await editPost(req, res, decodeURIComponent(postMatch[1]));
       }
       if (postMatch && req.method === "DELETE") {
-        const state = await store.load();
-        const before = state.posts.length;
-        state.posts = state.posts.filter(
-          (post) => post.id !== decodeURIComponent(postMatch[1]),
-        );
-        if (state.posts.length === before) {
+        const id = decodeURIComponent(postMatch[1]);
+        const removed = await updateState((state) => {
+          const before = state.posts.length;
+          state.posts = state.posts.filter((post) => post.id !== id);
+          return state.posts.length !== before;
+        });
+        if (!removed) {
           return json(res, 404, { error: "That post does not exist." });
         }
-        await store.save(state);
         return json(res, 200, { ok: true });
       }
 
@@ -169,7 +205,7 @@ export function createApp(config) {
     if (!authMode(req)) return redirect(res, "/?error=Sign+in+first.");
 
     if (config.demo) {
-      await connectDemo(store, platform);
+      await connectDemo(updateState, platform);
       return redirect(res, `/?connected=${platform}`);
     }
 
@@ -226,32 +262,32 @@ export function createApp(config) {
         );
       }
 
-      const state = await store.load();
-      const merged = meta.mergePages(state.meta?.pages || [], pages);
-      state.meta = {
-        expiresAt: meta.expiresAt(long),
-        connectedAt: new Date().toISOString(),
-        pages: merged,
-      };
+      const expiresAt = meta.expiresAt(long);
+      await updateState((state) => {
+        const merged = meta.mergePages(state.meta?.pages || [], pages);
+        state.meta = {
+          expiresAt,
+          connectedAt: new Date().toISOString(),
+          pages: merged,
+        };
 
-      if (platform === "facebook") {
-        const page = meta.chooseFacebookPage(merged, config.meta.pageId);
-        if (!page) throw new Error("No Page is available to post to.");
-        state.facebook = { pageId: page.id };
-      } else {
-        const page = meta.chooseInstagramPage(merged, {
-          preferredPageId: config.meta.pageId,
-          preferredIgId: config.meta.instagramId,
-        });
-        if (!page) {
-          throw new Error(
-            "No linked Instagram business account was found. Switch Instagram to Business or Creator and link it to your Page, then connect again.",
-          );
+        if (platform === "facebook") {
+          const page = meta.chooseFacebookPage(merged, config.meta.pageId);
+          if (!page) throw new Error("No Page is available to post to.");
+          state.facebook = { pageId: page.id };
+        } else {
+          const page = meta.chooseInstagramPage(merged, {
+            preferredPageId: config.meta.pageId,
+            preferredIgId: config.meta.instagramId,
+          });
+          if (!page) {
+            throw new Error(
+              "No linked Instagram business account was found. Switch Instagram to Business or Creator and link it to your Page, then connect again.",
+            );
+          }
+          state.instagram = { pageId: page.id };
         }
-        state.instagram = { pageId: page.id };
-      }
-
-      await store.save(state);
+      });
       return redirect(res, `/?connected=${platform}`);
     } catch (err) {
       return redirect(res, `/?error=${encodeURIComponent(err.message)}`);
@@ -270,7 +306,7 @@ export function createApp(config) {
     // Claim the post before any network call. A double click or a second
     // agent request then gets 409 instead of a duplicate public post.
     const lockName = `publish:${id}`;
-    const claimed = await store.lock(lockName, 180);
+    const claimed = await store.lock(lockName, 90);
     if (!claimed) {
       return json(res, 409, { error: "This post is already being published." });
     }
@@ -294,73 +330,101 @@ export function createApp(config) {
         pending.map((platform) => runPlatform(config, state, post, platform)),
       );
 
-      post.results = [
-        ...(post.results || []).filter((result) => result.ok),
-        ...results,
-      ];
-      post.status = post.results.every((result) => result.ok)
-        ? "published"
-        : post.results.some((result) => result.ok)
-          ? "partial"
-          : "failed";
-      if (post.results.some((result) => result.ok)) {
-        post.publishedAt = post.publishedAt || new Date().toISOString();
-      }
+      // Merge into the latest state, not the copy from before the network
+      // calls. A post created in the meantime must not be lost.
+      const saved = await updateState((next) => {
+        const target = next.posts.find((item) => item.id === id);
+        if (!target) return null;
 
-      await store.save(state);
-      return json(res, 200, { post: viewPost(post) });
+        target.results = [
+          ...(target.results || []).filter((result) => result.ok),
+          ...results,
+        ];
+        target.status = target.results.every((result) => result.ok)
+          ? "published"
+          : target.results.some((result) => result.ok)
+            ? "partial"
+            : "failed";
+        if (target.results.some((result) => result.ok)) {
+          target.publishedAt = target.publishedAt || new Date().toISOString();
+        }
+        return target;
+      });
+
+      if (!saved) return json(res, 404, { error: "That post does not exist." });
+      return json(res, 200, { post: viewPost(saved) });
     } finally {
       await store.unlock(lockName);
     }
   }
 
   async function editPost(req, res, id) {
-    const state = await store.load();
-    const post = state.posts.find((item) => item.id === id);
+    const body = await readJson(req);
 
-    if (!post) return json(res, 404, { error: "That post does not exist." });
-    if (post.status === "published" || post.status === "partial") {
-      return json(res, 409, {
-        error: "Only a draft or a failed post can be edited. Make a new post instead.",
+    const next = await updateState((state) => {
+      const post = state.posts.find((item) => item.id === id);
+
+      if (!post) throw new HttpError(404, "That post does not exist.");
+      if (post.status === "published" || post.status === "partial") {
+        throw new HttpError(
+          409,
+          "Only a draft or a failed post can be edited. Make a new post instead.",
+        );
+      }
+
+      // A partial edit keeps every field it does not name. An explicit empty
+      // string still clears a field.
+      const edited = buildPost({
+        name: post.name,
+        facebook: post.facebook,
+        instagram: post.instagram,
+        image: post.image,
+        alt: post.alt,
+        ...body,
       });
-    }
+      const updated = {
+        ...post,
+        name: edited.name,
+        facebook: edited.facebook,
+        instagram: edited.instagram,
+        image: edited.image,
+        alt: edited.alt,
+        platforms: edited.platforms,
+        status: "draft",
+        results: null,
+        publishedAt: null,
+      };
 
-    const edited = buildPost(await readJson(req));
-    const next = {
-      ...post,
-      name: edited.name,
-      facebook: edited.facebook,
-      instagram: edited.instagram,
-      image: edited.image,
-      alt: edited.alt,
-      platforms: edited.platforms,
-      status: "draft",
-      results: null,
-      publishedAt: null,
-    };
+      state.posts = state.posts.map((item) =>
+        item.id === id ? updated : item,
+      );
+      return updated;
+    });
 
-    state.posts = state.posts.map((item) => (item.id === id ? next : item));
-    await store.save(state);
     return json(res, 200, { post: viewPost(next) });
   }
 
   async function selectPage(req, res, platform) {
     const body = await readJson(req);
     const pageId = String(body.pageId || "");
-    const state = await store.load();
-    const pages = state.meta?.pages || [];
 
-    const page = pages.find((item) => item.id === pageId);
-    if (!page) return json(res, 400, { error: "Choose a Page from the list." });
+    const state = await updateState((current) => {
+      const page = (current.meta?.pages || []).find(
+        (item) => item.id === pageId,
+      );
+      if (!page) throw new HttpError(400, "Choose a Page from the list.");
 
-    if (platform === "instagram" && !page.instagram?.id) {
-      return json(res, 400, {
-        error: "That Page has no linked Instagram business account.",
-      });
-    }
+      if (platform === "instagram" && !page.instagram?.id) {
+        throw new HttpError(
+          400,
+          "That Page has no linked Instagram business account.",
+        );
+      }
 
-    state[platform] = { pageId };
-    await store.save(state);
+      current[platform] = { pageId };
+      return current;
+    });
+
     return json(res, 200, view(state));
   }
 
@@ -490,25 +554,25 @@ function viewPost(post) {
   };
 }
 
-async function connectDemo(store, platform) {
-  const state = await store.load();
-  state.meta = {
-    expiresAt: Date.now() + 60 * 24 * 60 * 60 * 1000,
-    connectedAt: new Date().toISOString(),
-    pages: [
-      {
-        id: "demo-page",
-        name: "Fenora (demo)",
-        accessToken: "demo",
-        instagram: { id: "demo-ig", username: "fenora_demo" },
-      },
-    ],
-  };
-  state.facebook = state.facebook || { pageId: "demo-page" };
-  state.instagram = state.instagram || { pageId: "demo-page" };
-  // Both share the same demo Page.
-  state[platform] = { pageId: "demo-page" };
-  await store.save(state);
+async function connectDemo(updateState, platform) {
+  await updateState((state) => {
+    state.meta = {
+      expiresAt: Date.now() + 60 * 24 * 60 * 60 * 1000,
+      connectedAt: new Date().toISOString(),
+      pages: [
+        {
+          id: "demo-page",
+          name: "Fenora (demo)",
+          accessToken: "demo",
+          instagram: { id: "demo-ig", username: "fenora_demo" },
+        },
+      ],
+    };
+    state.facebook = state.facebook || { pageId: "demo-page" };
+    state.instagram = state.instagram || { pageId: "demo-page" };
+    // Both share the same demo Page.
+    state[platform] = { pageId: "demo-page" };
+  });
 }
 
 function baseHeaders(res) {
@@ -544,7 +608,11 @@ async function readJson(req) {
   }
   if (typeof req.body === "string") {
     text = req.body;
+    if (text.length > 1_000_000) throw new HttpError(413, "The request is too large.");
   } else if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > 1_000_000) {
+      throw new HttpError(413, "The request is too large.");
+    }
     text = req.body.toString("utf8");
   } else {
     const chunks = [];

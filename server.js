@@ -1,9 +1,12 @@
 import http from "node:http";
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./src/app.js";
 import { configProblems, loadConfig } from "./src/config.js";
+
+loadEnvFile();
 
 const config = loadConfig();
 const handle = createApp(config);
@@ -21,6 +24,36 @@ const TYPES = {
   ".png": "image/png",
   ".ico": "image/x-icon",
 };
+
+function loadEnvFile() {
+  const file = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    ".env",
+  );
+
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return;
+  }
+
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (!match) continue;
+    const [, key, raw] = match;
+    if (process.env[key] !== undefined) continue;
+    let value = raw.trim();
+    if (
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")))
+    ) {
+      value = value.slice(1, -1);
+    }
+    process.env[key] = value;
+  }
+}
 
 const problems = configProblems(config).filter(
   (problem) => !problem.startsWith("Redis"),

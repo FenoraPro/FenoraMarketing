@@ -18,7 +18,8 @@ export function loadConfig(env = process.env) {
   return {
     publicUrl: (clean(env.PUBLIC_URL) || (vercel ? `https://${vercel}` : "")).replace(/\/+$/, ""),
     port: Number(clean(env.PORT) || 3000),
-    demo: clean(env.MOCK_META) === "1",
+    // Demo mode fakes publishing. Never let it run on a real deployment.
+    demo: clean(env.MOCK_META) === "1" && !clean(env.VERCEL),
     sessionSecret: clean(env.SESSION_SECRET),
     uiPassword: clean(env.UI_PASSWORD),
     agentKey: clean(env.AGENT_API_KEY),
