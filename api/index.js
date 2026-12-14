@@ -41,17 +41,15 @@ export default {
     }
 
     if (!handle) {
-      return reply(500, {
+      // A missing setting is not a broken request. Tell the caller to come
+      // back after the deployment is configured.
+      return reply(503, {
         error: "This deployment is not configured.",
         problems,
       });
     }
 
-    try {
-      return await handle(request);
-    } catch (error) {
-      console.error("Request failed:", error);
-      return reply(500, { error: `Request failed: ${error.message}` });
-    }
+    // The adapter already turns a thrown error into a JSON 500.
+    return handle(request);
   },
 };
