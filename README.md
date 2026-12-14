@@ -1,0 +1,288 @@
+# Fenora posts
+
+A small web desk for one job: write a post, publish it to the **Facebook Page**
+and the **Instagram business account**.
+
+No X. No cost per post. Facebook and Instagram publishing is free.
+
+- The screen has two pages: **Posts** and **Accounts**.
+- The agent API lets Freebuff create drafts and publish them without you
+  touching the site.
+- Tokens are stored in Redis. They never reach the browser.
+
+## What is inside
+
+```
+api/[...path].js     the Vercel function (same router as the local server)
+server.js            local server, no dependencies
+src/app.js           routes, sessions, publish orchestration
+src/meta.js          Meta OAuth, token exchange, Page discovery
+src/publish.js       Facebook and Instagram publishing
+src/posts.js         validation and limits
+src/auth.js          signed cookies and signed OAuth state
+src/store.js         Redis REST store, file store for local use
+src/state.js         state shape
+public/              the two-page screen, plain HTML, CSS and JS
+content/style.md     the Fenora voice guide for posts
+test/                tests with a fake network
+```
+
+No build step. No npm packages.
+
+## Deploy in six steps
+
+### 1. Make the GitHub project
+
+Create a new empty repository. Upload the contents of this folder (not the
+folder itself) to the repository root. Commit.
+
+### 2. Make the Vercel project
+
+1. Go to <https://vercel.com/new> and import the repository.
+2. Framework preset: **Other**.
+3. Build command: leave empty. Output directory: leave empty.
+4. Deploy. Vercel serves `public/` and turns `api/[...path].js` into a function.
+5. Copy the production URL, for example `https://fenora-posts.vercel.app`.
+
+If the deploy asks for a framework, "Other" is correct. There is nothing to
+build.
+
+### 3. Add the database
+
+1. In the Vercel project: **Storage**, **Create**, **Upstash Redis**.
+2. Choose the free plan, create it, and **connect it to this project**.
+3. Vercel adds `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+   (or the older `KV_REST_API_*` names). The app reads both.
+
+Without this, state would be lost between requests on Vercel.
+
+### 4. Make the Meta app
+
+1. Go to <https://developers.facebook.com/apps> and create an app.
+   Type: **Business**.
+2. Add the **Facebook Login** product. In its settings, add both redirect URIs:
+   - `https://YOUR-DOMAIN/api/auth/facebook/callback`
+   - `https://YOUR-DOMAIN/api/auth/instagram/callback`
+3. Add the **Instagram** product. Choose the API setup with Facebook login.
+4. Copy the **App ID** and **App Secret** from App settings, Basic.
+5. Make sure you are an admin of the Facebook Page.
+6. Instagram must be a **Business or Creator** account, linked to that Page:
+   Instagram app, Settings, Account type; then Page settings, Linked accounts.
+
+The app asks for these permissions:
+
+```
+pages_show_list, pages_manage_posts, pages_read_engagement,
+instagram_basic, instagram_content_publish
+```
+
+Meta apps in Development mode work for the app's own admins. To post for other
+people's Pages, Meta must review the app for those permissions.
+
+### 5. Add the environment variables
+
+In Vercel: **Settings**, **Environment Variables**. Add these for Production
+and Preview:
+
+| Name | Value |
+|---|---|
+| `META_APP_ID` | from the Meta app |
+| `META_APP_SECRET` | from the Meta app |
+| `SESSION_SECRET` | a long random string, 32+ characters |
+| `UI_PASSWORD` | the password for the screen |
+| `AGENT_API_KEY` | a long random string, kept secret |
+
+Make a random string on your computer with `openssl rand -base64 32`.
+
+Optional:
+
+| Name | Use |
+|---|---|
+| `META_GRAPH_VERSION` | defaults to `v27.0` |
+| `FACEBOOK_PAGE_ID` | skip the Page picker |
+| `INSTAGRAM_ACCOUNT_ID` | pick the Instagram account by its id |
+| `PUBLIC_URL` | only if you use a custom domain |
+
+Redeploy after adding the variables.
+
+### 6. Connect the accounts
+
+1. Open the site.
+2. Sign in with `UI_PASSWORD`.
+3. Open **Accounts**.
+4. Press **Connect** under Facebook. Approve the Meta request.
+5. Press **Connect** under Instagram. Approve again.
+6. If there is more than one Page, choose one and press **Save**.
+
+The Facebook and Instagram connection data is kept with the same Meta login.
+If you connect one, the other can share the same Page.
+
+## Write and publish
+
+**Posts**, **New post**:
+
+- **Facebook**: the text for the Page. Leave it empty to skip Facebook.
+- **Instagram**: the caption. Leave it empty to skip Instagram.
+- **Image URL**: a public `https://` link. Instagram needs it.
+- **Alt text**: optional, used by Instagram.
+
+Saving makes a draft. **Publish** sends it. Each platform reports its own
+result, and the result stays visible on the post. A failure on one does not
+block the other.
+
+- **Edit** changes a draft or a failed post.
+- Publishing again only retries the platform that failed. A post that is fully
+  published cannot be sent twice.
+- Two presses of Publish at the same time send once. The second gets "This
+  post is already being published."
+- **Remove** deletes the record here. A post that is already published stays
+  on Facebook or Instagram.
+
+### Instagram rules
+
+- **JPEG only.** The app downloads the image and checks the bytes before it
+  calls Meta. PNG and WebP are rejected with a clear message.
+- Aspect ratio between 4:5 and 1.91:1. Square (1:1) always works.
+- Up to 8 MB.
+
+### Limits
+
+| Platform | Text limit |
+|---|---|
+| Facebook | 63,206 characters |
+| Instagram | 2,200 characters |
+
+## The agent API
+
+This is how Freebuff writes and publishes posts. Send the key in the header.
+The key must never be put in a page or a public place.
+
+```bash
+URL=https://YOUR-DOMAIN
+KEY=YOUR_AGENT_API_KEY
+```
+
+Create a draft:
+
+```bash
+curl -sS -X POST "$URL/api/posts" \
+  -H "Authorization: Bearer $KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "name": "2026-12-20-quote-to-workshop",
+    "facebook": "Text for the Page.",
+    "instagram": "Caption for Instagram.",
+    "image": "https://fenora.pro/images/desk-crm.jpg",
+    "alt": "A Fenora workspace on a desk"
+  }'
+```
+
+Change a draft or a failed post:
+
+```bash
+curl -sS -X PUT "$URL/api/posts/POST_ID" \
+  -H "Authorization: Bearer $KEY" \
+  -H "content-type: application/json" \
+  -d '{"facebook":"The corrected text."}'
+```
+
+Publish it:
+
+```bash
+curl -sS -X POST "$URL/api/posts/POST_ID/publish" \
+  -H "Authorization: Bearer $KEY"
+```
+
+Read the state:
+
+```bash
+curl -sS "$URL/api/state" -H "Authorization: Bearer $KEY"
+```
+
+Delete a draft:
+
+```bash
+curl -sS -X DELETE "$URL/api/posts/POST_ID" \
+  -H "Authorization: Bearer $KEY"
+```
+
+The response from `/api/state` holds the accounts (names only), every post,
+the status, and per-platform results. It never holds access tokens.
+
+## Local development
+
+```bash
+cp .env.example .env
+# fill SESSION_SECRET, UI_PASSWORD and AGENT_API_KEY
+npm start
+```
+
+Open <http://localhost:3000>. Without Redis values, state is kept in
+`.data/state.json`.
+
+To try the whole flow without a Meta app, run:
+
+```bash
+MOCK_META=1 npm start
+```
+
+Demo mode fakes the Meta login and the publish result. It is for local use
+only. Never set `MOCK_META` on Vercel.
+
+Run the tests:
+
+```bash
+npm test
+```
+
+The optional browser check drives the screen in demo mode. It needs Playwright
+and a running server:
+
+```bash
+MOCK_META=1 npm start          # terminal 1
+node test/ui-check.mjs http://127.0.0.1:3000 YOUR_UI_PASSWORD   # terminal 2
+```
+
+## Security
+
+- The screen is protected by `UI_PASSWORD`. The session cookie is signed with
+  `SESSION_SECRET`, is `HttpOnly` and `SameSite=Lax`.
+- The agent uses `AGENT_API_KEY` as a bearer token.
+- OAuth state is signed and expires after 10 minutes.
+- Access tokens are stored in Redis and never sent to the browser.
+- The API sends `X-Frame-Options: DENY` and `Cache-Control: no-store`.
+- Sign-in tries are limited to 8 per IP per 10 minutes.
+
+If a token leaks, remove the app in Facebook settings (Apps and websites) and
+connect again.
+
+## Troubleshooting
+
+| Message | Fix |
+|---|---|
+| `Sign in first.` | The cookie expired. Sign in again. |
+| `Meta is not configured` | Add `META_APP_ID` and `META_APP_SECRET`, then redeploy. |
+| `URL Blocked` from Meta | The redirect URI in the Meta app does not match the site exactly. Add both callback URLs. |
+| `No Facebook Page was returned` | You need a Page, and admin access to it. |
+| `No linked Instagram business account` | Switch Instagram to Business or Creator, link it to the Page, connect again. |
+| `Instagram accepts JPEG images only` | Upload a `.jpg`, or use a JPEG link. |
+| `Instagram rejected the image` | Use a JPEG between 4:5 and 1.91:1, under 8 MB. |
+| `Invalid OAuth access token` | Connect the account again. |
+| `Storage is not configured` | Add the Upstash Redis integration to the project. |
+| `Too many tries` | Wait 10 minutes, then sign in. |
+
+Meta also offers Page Publishing Authorization. If Meta asks the Page owner to
+complete it, publishing stays blocked until it is done.
+
+## What Freebuff needs
+
+To use the site as the agent workspace, put two values in Freebuff under
+**Settings**, **Project settings**, **Secrets**:
+
+| Secret | Value |
+|---|---|
+| `SOCIAL_API_URL` | the production URL, with no trailing slash |
+| `SOCIAL_API_KEY` | the same value as `AGENT_API_KEY` |
+
+Then Freebuff can create drafts, read results and publish without any command
+from you.

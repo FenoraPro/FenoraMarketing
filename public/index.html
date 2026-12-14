@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Fenora posts</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">Fenora posts</span>
+      <nav id="nav" hidden>
+        <button data-view="posts" class="active">Posts</button>
+        <button data-view="accounts">Accounts</button>
+      </nav>
+      <div class="bar-right">
+        <span id="demo" class="badge" hidden>Demo</span>
+        <button id="signout" class="link" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <p id="notice" role="status" hidden></p>
+
+      <section id="login" hidden>
+        <h1>Sign in</h1>
+        <form id="login-form" class="stack">
+          <label>Password <input id="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <div id="app" hidden>
+        <section id="posts-view">
+          <div class="head">
+            <h1>Posts</h1>
+            <button id="new" type="button">New post</button>
+          </div>
+
+          <form id="composer" class="stack card" hidden>
+            <label>Name <input id="f-name" type="text" placeholder="Optional" /></label>
+            <label>Facebook <textarea id="f-facebook" rows="4"></textarea></label>
+            <label>Instagram <textarea id="f-instagram" rows="4"></textarea></label>
+            <label>Image URL <input id="f-image" type="url" placeholder="https://" /></label>
+            <label>Alt text <input id="f-alt" type="text" placeholder="Optional" /></label>
+            <div class="actions">
+              <button type="submit">Save draft</button>
+              <button type="button" id="cancel" class="secondary">Cancel</button>
+            </div>
+          </form>
+
+          <ul id="list" class="list"></ul>
+          <p id="empty" class="muted" hidden>No posts yet.</p>
+        </section>
+
+        <section id="accounts-view" hidden>
+          <h1>Accounts</h1>
+          <div id="accounts" class="cards"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

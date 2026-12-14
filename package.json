@@ -1,0 +1,15 @@
+{
+  "name": "fenora-social",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A simple posting desk for Fenora: draft on the web, publish to Facebook and Instagram.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
