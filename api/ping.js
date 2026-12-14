@@ -1,10 +1,7 @@
-// A smallest possible function. It tells us if the Node runtime runs the
-// Web Handler shape at all, with no app code involved.
-export default {
-  fetch() {
-    return new Response("pong", {
-      status: 200,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
-  },
-};
+// A smallest possible function, in the classic Node (request, response)
+// shape. It tells us whether the runtime runs any function at all.
+export default function handler(request, response) {
+  response.statusCode = 200;
+  response.setHeader("content-type", "text/plain; charset=utf-8");
+  response.end("pong");
+}
