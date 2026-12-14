@@ -47,6 +47,11 @@ export default {
       });
     }
 
-    return handle(request);
+    try {
+      return await handle(request);
+    } catch (error) {
+      console.error("Request failed:", error);
+      return reply(500, { error: `Request failed: ${error.message}` });
+    }
   },
 };
