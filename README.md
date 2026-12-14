@@ -39,7 +39,8 @@ The code lives in `FenoraPro/FenoraMarketing`, on the `main` branch.
 ### 2. Make the Vercel project
 
 1. Go to <https://vercel.com/new> and import `FenoraPro/FenoraMarketing`.
-2. Framework preset: **Other**.
+2. Framework preset: **Other**. `vercel.json` sets `framework: null`, so a
+   wrong preset cannot break `/`.
 3. Production branch: `main`. Then a push to `main` starts a deploy.
 4. Build command: leave empty. Output directory: `public` (the default when there is no framework).
 5. Deploy. Vercel serves `public/` and turns `api/index.js` into one function.
@@ -286,7 +287,8 @@ connect again.
 |---|---|
 | `Sign in first.` | The cookie expired. Sign in again. |
 | `This page is unavailable` / `500 FUNCTION_INVOCATION_FAILED` | Open `/api/health`. Add the settings it lists, then redeploy. If it says `ok: true`, open the Vercel logs. |
-| A 500 on every path, including `/` and `/favicon.svg` | The site runs an old build. In Vercel: **Settings**, **Git**: connect `FenoraPro/FenoraMarketing`, production branch `main`. Remove old rewrites. Then **Deployments**, **Redeploy**. |
+| Files in `public/` open, but every other path returns 500 `FUNCTION_INVOCATION_FAILED` | Vercel builds this repo as a framework, so `/` runs a broken server function. `vercel.json` sets `framework: null` to stop that. Redeploy the latest commit. |
+| A 500 on every path, including `/` and `/favicon.svg` | The site runs an old build. In Vercel: **Settings**, **Git**: connect `FenoraPro/FenoraMarketing`, production branch `main`. Then **Deployments**, **Redeploy**. |
 | An API path returns `404` | The deployment is old. Redeploy the latest commit, which has `api/index.js` and the rewrite. |
 | `Meta is not configured` | Add `META_APP_ID` and `META_APP_SECRET`, then redeploy. |
 | `URL Blocked` from Meta | The redirect URI in the Meta app does not match the site exactly. Add both callback URLs. |

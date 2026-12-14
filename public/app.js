@@ -27,7 +27,10 @@ async function api(path, options = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status}).`);
+    const error = new Error(data.error || `Request failed (${response.status}).`);
+    // A deployment that is not set up lists what is missing. Show all of it.
+    error.details = Array.isArray(data.problems) ? data.problems : [];
+    throw error;
   }
   return data;
 }
@@ -383,7 +386,8 @@ async function boot() {
       history.replaceState({}, "", "/");
     }
   } catch (error) {
-    notice(error.message, true);
+    // Show every missing setting, not just the first line.
+    notice([error.message, ...(error.details || [])].join(" "), true);
     $("login").hidden = false;
   }
 }
