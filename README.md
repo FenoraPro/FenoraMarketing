@@ -41,7 +41,7 @@ The code lives in `FenoraPro/FenoraMarketing`, on the `main` branch.
 1. Go to <https://vercel.com/new> and import `FenoraPro/FenoraMarketing`.
 2. Framework preset: **Other**.
 3. Production branch: `main`. Then a push to `main` starts a deploy.
-4. Build command: leave empty. Output directory: `public` (set in `vercel.json`).
+4. Build command: leave empty. Output directory: `public` (the default when there is no framework).
 5. Deploy. Vercel serves `public/` and turns `api/index.js` into one function.
    A rewrite in `vercel.json` sends every `/api/...` path to that function.
 6. Copy the production URL, for example `https://fenora-posts.vercel.app`.
