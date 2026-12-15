@@ -17,10 +17,17 @@ const ROOT = path.resolve(HERE, "..");
 // (for example "URL\thttps://...") then does not break the script.
 function siteUrl(value) {
   const match = String(value || "").match(/https?:\/\/[^\s]+/);
-  return (match ? match[0] : "").replace(/\/+$/, "");
+  if (!match) return "";
+  const candidate = match[0].replace(/["')\],.;:>]+$/, "").replace(/\/+$/, "");
+  try {
+    new URL(candidate);
+    return candidate;
+  } catch {
+    return "";
+  }
 }
 const BASE = siteUrl(process.env.SOCIAL_API_URL);
-const IMAGE_BASE = String(process.env.IMAGE_BASE || BASE).replace(/\/+$/, "");
+const IMAGE_BASE = siteUrl(process.env.IMAGE_BASE) || BASE;
 const KEY = String(process.env.SOCIAL_API_KEY || "");
 const HERO = "A1";
 
