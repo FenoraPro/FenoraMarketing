@@ -2,11 +2,11 @@
 
 Campaign system for the proposed renovation of the Fenora platform: every business gets its own version of the platform, fully free to edit, with Sam, the AI assistant, coming with it.
 
-**Status: in development.** All sixteen ads state that the renovation and Sam are in development. Nothing claims a launch date, a new price or a feature that is already live.
+**Status: in development.** Every ad states that the renovation is in development, and the two Sam-focused ads (A4 and C3) state that Sam is in development. Nothing claims a launch date, a new price or a feature that is already live.
 
-- **4 campaigns, 16 ads.** All art is 1080 × 1350 px, 4:5 JPEG, 170–270 KB, at `/campaigns/<file>.jpg`.
-- **Copy:** British English, no exclamation marks, no emoji, no hype words. Instagram uses 6 lowercase hashtags and no link; Facebook uses 2 hashtags and one link.
-- **Posting plan:** all 16 ads go into the **Fenora posts** desk as drafts. **A1 is the hero post for both Facebook and Instagram** — one post on each platform. The other 15 stay as drafts for you to publish when you choose.
+- **4 campaigns, 16 ads.** All art is 1080 × 1350 px, 4:5 JPEG, 170–275 KB, at `/campaigns/<file>.jpg`.
+- **Copy:** British English, no exclamation marks, no emoji, no hype words. Instagram uses 6 lowercase hashtags and no link; Facebook uses 2 hashtags and one link. The copy source is `content/campaigns/renovation.json`.
+- **Posting plan:** all 16 ads go into the **Fenora posts** desk as drafts. **A1 is the hero post for both Facebook and Instagram** — one post on each platform. The other 15 stay as drafts for you to publish when you choose. `scripts/seed-campaign.mjs` does this through the agent API.
 - **Hosting:** images are served from `https://fenoramarketing.vercel.app/campaigns/<file>.jpg`.
 
 ## Campaign boards
@@ -50,7 +50,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### A1 · The Renovation — A new Fenora
 
 - **Status:** **Hero — post to Facebook + Instagram**
-- **Image:** [`a1-new-fenora.jpg`](../public/campaigns/a1-new-fenora.jpg) — `https://fenoramarketing.vercel.app/campaigns/a1-new-fenora.jpg`
+- **Image:** [`a1-new-fenora.jpg`](../../public/campaigns/a1-new-fenora.jpg) — `https://fenoramarketing.vercel.app/campaigns/a1-new-fenora.jpg`
 - **Alt text:** A white multi-pane sash window in a dark room frames a blue lake and pine trees. Text on the image reads: A new Fenora is taking shape.
 
 **Facebook**
@@ -80,7 +80,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### A2 · The Renovation — Your own version
 
 - **Status:** Draft
-- **Image:** [`a2-your-version.jpg`](../public/campaigns/a2-your-version.jpg) — `https://fenoramarketing.vercel.app/campaigns/a2-your-version.jpg`
+- **Image:** [`a2-your-version.jpg`](../../public/campaigns/a2-your-version.jpg) — `https://fenoramarketing.vercel.app/campaigns/a2-your-version.jpg`
 - **Alt text:** A quiet, sunlit room with a tall black-framed window looking out to a green garden. Text reads: A platform shaped like your workshop.
 
 **Facebook**
@@ -110,7 +110,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### A3 · The Renovation — Free to edit
 
 - **Status:** Draft
-- **Image:** [`a3-free-to-edit.jpg`](../public/campaigns/a3-free-to-edit.jpg) — `https://fenoramarketing.vercel.app/campaigns/a3-free-to-edit.jpg`
+- **Image:** [`a3-free-to-edit.jpg`](../../public/campaigns/a3-free-to-edit.jpg) — `https://fenoramarketing.vercel.app/campaigns/a3-free-to-edit.jpg`
 - **Alt text:** A timber window frame on a worn workbench in a sunlit joinery workshop, with hand tools and wood shavings. Text reads: Free to edit. All of it.
 
 **Facebook**
@@ -140,7 +140,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### A4 · The Renovation — Sam comes with it
 
 - **Status:** Draft
-- **Image:** [`a4-sam-comes-with-it.jpg`](../public/campaigns/a4-sam-comes-with-it.jpg) — `https://fenoramarketing.vercel.app/campaigns/a4-sam-comes-with-it.jpg`
+- **Image:** [`a4-sam-comes-with-it.jpg`](../../public/campaigns/a4-sam-comes-with-it.jpg) — `https://fenoramarketing.vercel.app/campaigns/a4-sam-comes-with-it.jpg`
 - **Alt text:** A tall arched window at dusk in a dark room, with a warm lamp glowing beside it and a deep blue evening sky outside. Text reads: Sam comes with it.
 
 **Facebook**
@@ -172,8 +172,8 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### B1 · Made to Be Edited — Your Fenora grid
 
 - **Status:** Draft
-- **Image:** [`b1-your-fenora-grid.jpg`](../public/campaigns/b1-your-fenora-grid.jpg) — `https://fenoramarketing.vercel.app/campaigns/b1-your-fenora-grid.jpg`
-- **Alt text:** A black and cream grid of nine tiles with the lines Your fields, Your stages, Your forms, Your words, Your rules, Your AI and Your Fenora, with two timber window photographs.
+- **Image:** [`b1-your-fenora-grid.jpg`](../../public/campaigns/b1-your-fenora-grid.jpg) — `https://fenoramarketing.vercel.app/campaigns/b1-your-fenora-grid.jpg`
+- **Alt text:** A black and cream grid of nine tiles: Your fields, Your stages, Your forms, Your words, Your rules and Your AI, the Fenora mark in the centre, and two timber window photographs.
 
 **Facebook**
 
@@ -202,7 +202,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### B2 · Made to Be Edited — What would you change?
 
 - **Status:** Draft
-- **Image:** [`b2-what-would-you-change.jpg`](../public/campaigns/b2-what-would-you-change.jpg) — `https://fenoramarketing.vercel.app/campaigns/b2-what-would-you-change.jpg`
+- **Image:** [`b2-what-would-you-change.jpg`](../../public/campaigns/b2-what-would-you-change.jpg) — `https://fenoramarketing.vercel.app/campaigns/b2-what-would-you-change.jpg`
 - **Alt text:** A cream poster with large black type asking What would you change? and the line In the new Fenora, the answer is yours.
 
 **Facebook**
@@ -232,7 +232,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### B3 · Made to Be Edited — A platform of your own
 
 - **Status:** Draft
-- **Image:** [`b3-platform-of-your-own.jpg`](../public/campaigns/b3-platform-of-your-own.jpg) — `https://fenoramarketing.vercel.app/campaigns/b3-platform-of-your-own.jpg`
+- **Image:** [`b3-platform-of-your-own.jpg`](../../public/campaigns/b3-platform-of-your-own.jpg) — `https://fenoramarketing.vercel.app/campaigns/b3-platform-of-your-own.jpg`
 - **Alt text:** A cream editorial layout with a list of editable parts beside a close-up photograph of a brass hinge being fitted to a timber window.
 
 **Facebook**
@@ -262,7 +262,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### B4 · Made to Be Edited — Edited by you
 
 - **Status:** Draft
-- **Image:** [`b4-edited-by-you.jpg`](../public/campaigns/b4-edited-by-you.jpg) — `https://fenoramarketing.vercel.app/campaigns/b4-edited-by-you.jpg`
+- **Image:** [`b4-edited-by-you.jpg`](../../public/campaigns/b4-edited-by-you.jpg) — `https://fenoramarketing.vercel.app/campaigns/b4-edited-by-you.jpg`
 - **Alt text:** A black poster reading Fenora, edited by you in cream and yellow type, above four window photographs.
 
 **Facebook**
@@ -294,7 +294,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### C1 · Edit Everything — Your business, your version
 
 - **Status:** Draft
-- **Image:** [`c1-your-business-your-version.jpg`](../public/campaigns/c1-your-business-your-version.jpg) — `https://fenoramarketing.vercel.app/campaigns/c1-your-business-your-version.jpg`
+- **Image:** [`c1-your-business-your-version.jpg`](../../public/campaigns/c1-your-business-your-version.jpg) — `https://fenoramarketing.vercel.app/campaigns/c1-your-business-your-version.jpg`
 - **Alt text:** A bold yellow and black poster reading Your business. Your version. beside a photograph of an open white window and green trees.
 
 **Facebook**
@@ -324,7 +324,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### C2 · Edit Everything — Edit everything
 
 - **Status:** Draft
-- **Image:** [`c2-edit-everything.jpg`](../public/campaigns/c2-edit-everything.jpg) — `https://fenoramarketing.vercel.app/campaigns/c2-edit-everything.jpg`
+- **Image:** [`c2-edit-everything.jpg`](../../public/campaigns/c2-edit-everything.jpg) — `https://fenoramarketing.vercel.app/campaigns/c2-edit-everything.jpg`
 - **Alt text:** A black poster with large yellow type reading Edit everything, a strip of joinery and drawing photographs, and a round badge reading Fully free to edit.
 
 **Facebook**
@@ -354,7 +354,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### C3 · Edit Everything — Sam comes with it
 
 - **Status:** Draft
-- **Image:** [`c3-sam-comes-with-it.jpg`](../public/campaigns/c3-sam-comes-with-it.jpg) — `https://fenoramarketing.vercel.app/campaigns/c3-sam-comes-with-it.jpg`
+- **Image:** [`c3-sam-comes-with-it.jpg`](../../public/campaigns/c3-sam-comes-with-it.jpg) — `https://fenoramarketing.vercel.app/campaigns/c3-sam-comes-with-it.jpg`
 - **Alt text:** A deep green poster with large yellow and cream type reading Sam comes with it, beside a round photograph of a sunlit window seat.
 
 **Facebook**
@@ -384,7 +384,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### C4 · Edit Everything — No two workshops
 
 - **Status:** Draft
-- **Image:** [`c4-no-two-workshops.jpg`](../public/campaigns/c4-no-two-workshops.jpg) — `https://fenoramarketing.vercel.app/campaigns/c4-no-two-workshops.jpg`
+- **Image:** [`c4-no-two-workshops.jpg`](../../public/campaigns/c4-no-two-workshops.jpg) — `https://fenoramarketing.vercel.app/campaigns/c4-no-two-workshops.jpg`
 - **Alt text:** A bold yellow, black and green poster reading No two workshops are the same, with four window photographs and a short paragraph below.
 
 **Facebook**
@@ -416,7 +416,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### D1 · Window Series — Same trade, new view
 
 - **Status:** Draft
-- **Image:** [`d1-same-trade-new-view.jpg`](../public/campaigns/d1-same-trade-new-view.jpg) — `https://fenoramarketing.vercel.app/campaigns/d1-same-trade-new-view.jpg`
+- **Image:** [`d1-same-trade-new-view.jpg`](../../public/campaigns/d1-same-trade-new-view.jpg) — `https://fenoramarketing.vercel.app/campaigns/d1-same-trade-new-view.jpg`
 - **Alt text:** A white sash window set in red brick, with dark leaves in the foreground and a warm lamp glowing inside. Text reads: Same trade. New view.
 
 **Facebook**
@@ -446,7 +446,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### D2 · Window Series — Open to change
 
 - **Status:** Draft
-- **Image:** [`d2-open-to-change.jpg`](../public/campaigns/d2-open-to-change.jpg) — `https://fenoramarketing.vercel.app/campaigns/d2-open-to-change.jpg`
+- **Image:** [`d2-open-to-change.jpg`](../../public/campaigns/d2-open-to-change.jpg) — `https://fenoramarketing.vercel.app/campaigns/d2-open-to-change.jpg`
 - **Alt text:** An open white timber casement window looking out onto bright green trees in spring. Text reads: Open to change.
 
 **Facebook**
@@ -476,7 +476,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### D3 · Window Series — In your own frame
 
 - **Status:** Draft
-- **Image:** [`d3-in-your-own-frame.jpg`](../public/campaigns/d3-in-your-own-frame.jpg) — `https://fenoramarketing.vercel.app/campaigns/d3-in-your-own-frame.jpg`
+- **Image:** [`d3-in-your-own-frame.jpg`](../../public/campaigns/d3-in-your-own-frame.jpg) — `https://fenoramarketing.vercel.app/campaigns/d3-in-your-own-frame.jpg`
 - **Alt text:** A white multi-pane sash window in a dark room framing a blue lake, wooded islands and green shoreline. Text reads: In your own frame.
 
 **Facebook**
@@ -506,7 +506,7 @@ Paper `#F2EEE4`, ink, Fenora green. Instrument Serif with green italic second li
 ### D4 · Window Series — Made to measure, yours to edit
 
 - **Status:** Draft
-- **Image:** [`d4-made-to-measure.jpg`](../public/campaigns/d4-made-to-measure.jpg) — `https://fenoramarketing.vercel.app/campaigns/d4-made-to-measure.jpg`
+- **Image:** [`d4-made-to-measure.jpg`](../../public/campaigns/d4-made-to-measure.jpg) — `https://fenoramarketing.vercel.app/campaigns/d4-made-to-measure.jpg`
 - **Alt text:** A sunlit living room corner with tall white windows, potted plants on the sill and a linen sofa with an olive cushion. Text reads: Made to measure. Yours to edit.
 
 **Facebook**
@@ -539,7 +539,7 @@ A1 is the clearest announcement of the whole idea in a single frame: the lake wi
 
 If you want a different hero, open **Posts** in the desk, publish the draft you prefer, and remove A1 on each platform if you want only one live post per platform. The desk stops a post publishing twice, and each platform reports its own result.
 
-## Republishing later
+## Publishing order
 
 The ads can be published in any order. A suggested sequence:
 
@@ -563,7 +563,9 @@ The ads can be published in any order. A suggested sequence:
 ## Files
 
 - `public/campaigns/` — the 16 JPEG ads.
+- `content/campaigns/renovation.json` — the copy source for all 16 ads.
 - `content/campaigns/renovation.md` — this campaign book.
+- `scripts/seed-campaign.mjs` — creates the 16 drafts and publishes A1 to Facebook and Instagram. Run with `SOCIAL_API_URL` and `SOCIAL_API_KEY` in the environment.
 - `content/style.md` — the Fenora voice guide, followed for all copy.
 
-The four Window Series plates follow your four window references. Additional campaign photography (workshop, hinge detail, dusk window, minimal interior, technical drawing) and the four window plates were created for this campaign. The Fenora mark comes from fenora.pro. Typefaces: Instrument Serif, Instrument Sans, Anton and JetBrains Mono.
+The four Window Series plates were made to match the four window reference photos supplied for the campaign. Additional campaign photography (workshop, hinge detail, dusk window, minimal interior, technical drawing) was created for this campaign. The Fenora mark comes from fenora.pro. Typefaces: Instrument Serif, Instrument Sans, Anton and JetBrains Mono.
