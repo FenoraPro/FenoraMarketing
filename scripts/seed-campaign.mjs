@@ -13,7 +13,13 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const BASE = String(process.env.SOCIAL_API_URL || "").replace(/\/+$/, "");
+// Take the first web address from the value. A copied label around the URL
+// (for example "URL\thttps://...") then does not break the script.
+function siteUrl(value) {
+  const match = String(value || "").match(/https?:\/\/[^\s]+/);
+  return (match ? match[0] : "").replace(/\/+$/, "");
+}
+const BASE = siteUrl(process.env.SOCIAL_API_URL);
 const IMAGE_BASE = String(process.env.IMAGE_BASE || BASE).replace(/\/+$/, "");
 const KEY = String(process.env.SOCIAL_API_KEY || "");
 const HERO = "A1";
