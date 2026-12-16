@@ -20,9 +20,10 @@ on E2 and F1 use Fenora's own published media.
   - **E2** — scheduled for **14:00 UK time** (14:00 UTC) to Facebook and Instagram.
   - **E3** — scheduled for **18:00 UK time** (18:00 UTC) to Facebook and Instagram.
   - **F1–G3** — six drafts, ready to publish later.
-- **Scheduling:** the desk stores `scheduledAt` and `.github/workflows/publish-scheduled.yml`
-  calls `POST /api/cron` every five minutes. `scripts/seed-billboards.mjs` creates
-  the posts and publishes E1.
+- **Scheduling:** the desk stores `scheduledAt`. Two Vercel Schedules in `vercel.json`
+  call `POST /api/cron` at 14:00 and 18:00 UK time, and `.github/workflows/publish-scheduled.yml`
+  calls it every five minutes as a backup. `scripts/seed-billboards.mjs` creates the
+  posts and publishes E1.
 - **Hosting:** images are served from `https://fenoramarketing.vercel.app/campaigns/<file>.jpg`.
 
 ## The boards
@@ -337,8 +338,9 @@ ends with "link in bio".
 - `scripts/seed-billboards.mjs` — checks images, creates the 9 posts, publishes E1
   now, schedules E2 at 14:00 and E3 at 18:00 UK time. Run with `SOCIAL_API_URL`
   and `SOCIAL_API_KEY`.
+- `vercel.json` — Vercel Schedules at 14:00 and 18:00 UK time; both call `POST /api/cron`.
 - `.github/workflows/publish-scheduled.yml` — calls `POST /api/cron` every five
-  minutes so due posts publish without anyone at the keyboard.
+  minutes as a backup, so due posts publish without anyone at the keyboard.
 
 Photography: the window, interior and joinery images come from the earlier
 campaign set. Product screens and the sash renders are Fenora's published
