@@ -163,16 +163,20 @@ and **Publish now** sends it early.
 A scheduled post stays in the desk until its time has passed. The live site
 checks for due posts whenever `POST /api/cron` is called.
 
-- `vercel.json` declares two Vercel Schedules at 14:00 and 18:00 UK time, both
-  calling `POST /api/cron`. Vercel starts each run within its jitter window:
-  within 1 minute on Pro, within 15 minutes on Hobby. A post set for 2:00 pm
-  goes out on the first run at or after 2:00 pm.
+- `vercel.json` declares three Vercel Schedules, all calling `POST /api/cron`:
+  one every 15 minutes, plus one at 14:00 and one at 18:00 UK time. Vercel
+  starts each run within its jitter window: within 1 minute on Pro, within 15
+  minutes on Hobby. A post set for 2:00 pm goes out on the first run at or
+  after 2:00 pm. With the quarter-hourly schedule, posts can be set at any
+  time, such as 08:00, 12:30 and 17:30; allow for the jitter window if an exact
+  minute matters.
 - `.github/workflows/publish-scheduled.yml` also calls that endpoint every five
   minutes on GitHub Actions, as a backup, and on each push to `main`. It needs
   no secret. The endpoint can only publish posts whose scheduled time has
   already passed, and the publish lock stops a post from being sent twice.
 - GitHub can delay a scheduled workflow by more than a few minutes at busy
-  times. The Vercel Schedules are the primary timer.
+  times. The Vercel Schedules are the primary timer. Calling `/api/cron` often
+  is safe: it is idempotent and does nothing when no post is due.
 - On success the post becomes **Published** and its schedule is cleared. If a
   platform fails, the post becomes **Failed** or **Partly published** and is not
   retried on every tick. Fix the cause, then press **Publish** to retry only the

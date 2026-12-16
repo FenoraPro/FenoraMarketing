@@ -47,6 +47,32 @@ action. There is no X account in this system.
   seat, Planning Job Search £25. Excluding VAT.
 - If a feature is in development, say so.
 
+## Comedy posts: The Break Room
+
+**The Break Room** is Fenora's comedy series. Its job is follows and shares,
+not sales. No links, no trial, no pricing, no product pitch. The brand is
+present as the series masthead and a follow line only.
+
+Who it is for: window fitters, joiners, site crews and the office staff who
+work with them. Jokes should land with both the van and the spreadsheet.
+
+- The image carries the headline. The caption opens with a new line that adds
+to it, never a repeat of it.
+- Then ask one easy question: which one are you, who is yours, name them, tag
+them, send this to someone. The question is the engagement ask.
+- End with one follow line. Facebook: `Follow Fenora Pro for more site humour.`
+  Instagram: `Follow @fenora.pro for more site humour.`
+- British English. No exclamation marks, no emoji in the main copy.
+- Hashtags follow the usual rule: Instagram 4 to 6 at the end, Facebook 0 to 2.
+- Keep the insult on the work, never on a person's identity, body or
+  background. No slurs, no harassment, no joke that makes unsafe work sound
+  acceptable. The tone is affectionate site banter, not cruelty.
+- Images: 1080 × 1350 px, 4:5 JPEG, under 1 MB. Carry the series masthead
+  `The Break Room` with the post number, and the footer
+  `Follow Fenora for more site humour` / `Comedy for people who build things.`
+  Describe the image in full in the alt text, including the headline.
+- Cadence: up to three posts a day, at 08:00, 12:30 and 17:30 UK time.
+
 ## Hashtags
 
 Instagram: 4 to 6, lowercase, at the end. Facebook: 0 to 2.
