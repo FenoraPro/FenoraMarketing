@@ -625,3 +625,127 @@ test("an unknown API path returns 404", async (t) => {
   const response = await fetch(`${app.base}/api/nope`, { headers: agent });
   assert.equal(response.status, 404);
 });
+
+test("a scheduled post is created, published by the due tick and never published twice", async (t) => {
+  const app = await start(
+    makeConfig({ store: memoryStore(demoState()), demo: true }),
+  );
+  t.after(() => app.close());
+
+  const when = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const post = await createPost(app.base, {
+    name: "Later",
+    facebook: "Facebook text",
+    instagram: "Instagram text",
+    image: "https://fenora.pro/images/desk-crm.jpg",
+    scheduledAt: when,
+  });
+  assert.equal(post.status, "scheduled");
+  assert.equal(post.scheduledAt, when);
+
+  // Before the scheduled time, the tick changes nothing. It needs no key.
+  const early = await fetch(`${app.base}/api/cron`, { method: "POST" });
+  assert.equal(early.status, 200);
+  const earlyBody = await early.json();
+  assert.equal(earlyBody.due, 0);
+  assert.equal(earlyBody.published.length, 0);
+
+  // Make the schedule due, as time passing would.
+  const saved = app.store.peek();
+  saved.posts[0].scheduledAt = new Date(Date.now() - 1000).toISOString();
+
+  const tick = await fetch(`${app.base}/api/cron`, { method: "POST" });
+  assert.equal(tick.status, 200);
+  const body = await tick.json();
+  assert.equal(body.due, 1);
+  assert.equal(body.published[0].id, post.id);
+  assert.equal(body.published[0].status, "published");
+
+  const state = await (await fetch(`${app.base}/api/state`, { headers: agent })).json();
+  const sent = state.posts.find((item) => item.id === post.id);
+  assert.equal(sent.status, "published");
+  assert.equal(sent.scheduledAt, null);
+  assert.equal(sent.results.length, 2);
+  assert.ok(sent.results.every((row) => row.ok));
+  assert.ok(sent.publishedAt);
+
+  // A second tick does nothing.
+  const again = await (await fetch(`${app.base}/api/cron`, { method: "POST" })).json();
+  assert.equal(again.due, 0);
+  assert.equal(again.published.length, 0);
+});
+
+test("publishing a scheduled post now clears its schedule", async (t) => {
+  const app = await start(
+    makeConfig({ store: memoryStore(demoState()), demo: true }),
+  );
+  t.after(() => app.close());
+
+  const post = await createPost(app.base, {
+    name: "Now instead",
+    facebook: "Facebook text",
+    instagram: "Instagram text",
+    image: "https://fenora.pro/images/desk-crm.jpg",
+    scheduledAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
+
+  const response = await fetch(`${app.base}/api/posts/${post.id}/publish`, {
+    method: "POST",
+    headers: agent,
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.post.status, "published");
+  assert.equal(body.post.scheduledAt, null);
+});
+
+test("editing a scheduled post can move it or clear the schedule", async (t) => {
+  const app = await start(makeConfig());
+  t.after(() => app.close());
+
+  const first = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const post = await createPost(app.base, {
+    name: "Move me",
+    facebook: "Facebook text",
+    scheduledAt: first,
+  });
+
+  const later = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+  const moved = await fetch(`${app.base}/api/posts/${post.id}`, {
+    method: "PUT",
+    headers: { ...agent, "content-type": "application/json" },
+    body: JSON.stringify({ scheduledAt: later }),
+  });
+  assert.equal(moved.status, 200);
+  const movedBody = await moved.json();
+  assert.equal(movedBody.post.scheduledAt, later);
+  assert.equal(movedBody.post.status, "scheduled");
+  assert.equal(movedBody.post.facebook, "Facebook text");
+
+  const cleared = await fetch(`${app.base}/api/posts/${post.id}`, {
+    method: "PUT",
+    headers: { ...agent, "content-type": "application/json" },
+    body: JSON.stringify({ scheduledAt: "" }),
+  });
+  assert.equal(cleared.status, 200);
+  const clearedBody = await cleared.json();
+  assert.equal(clearedBody.post.scheduledAt, null);
+  assert.equal(clearedBody.post.status, "draft");
+});
+
+test("a post cannot be scheduled in the past", async (t) => {
+  const app = await start(makeConfig());
+  t.after(() => app.close());
+
+  const response = await fetch(`${app.base}/api/posts`, {
+    method: "POST",
+    headers: { ...agent, "content-type": "application/json" },
+    body: JSON.stringify({
+      facebook: "Too late",
+      scheduledAt: "2020-01-01T00:00:00Z",
+    }),
+  });
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.match(body.error, /future/);
+});

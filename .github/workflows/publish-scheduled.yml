@@ -1,0 +1,29 @@
+name: Publish scheduled posts
+
+on:
+  schedule:
+    # Check every five minutes. The site publishes a post only once its
+    # scheduled time has passed, so ticks before then change nothing.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-scheduled
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the Fenora posts desk to publish anything due
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            --max-time 90 \
+            --request POST \
+            "https://fenoramarketing.vercel.app/api/cron"
+          echo

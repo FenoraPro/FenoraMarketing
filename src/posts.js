@@ -6,6 +6,8 @@ export const LIMITS = {
 };
 
 const NON_JPEG = /\.(png|webp|gif|avif|heic|bmp|tiff)$/i;
+const ISO_SCHEDULE =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
 
 export class ValidationError extends Error {
   constructor(problems) {
@@ -19,16 +21,57 @@ const text = (value) =>
   typeof value === "string" ? value.trim() : "";
 
 /**
+ * Read an optional schedule time. It must carry a time zone, so the same
+ * value means the same moment on the server and in the browser.
+ */
+function parseSchedule(value) {
+  if (value === undefined || value === null) return { value: null };
+  if (typeof value !== "string") {
+    return { error: "The schedule time must be an ISO date with a time zone." };
+  }
+  const raw = value.trim();
+  if (!raw) return { value: null };
+
+  const match = ISO_SCHEDULE.exec(raw);
+  if (!match) {
+    return {
+      error:
+        "The schedule time must be an ISO date with a time zone, for example 2026-12-16T14:00:00Z.",
+    };
+  }
+  const [, year, month, day, hour, minute, second = "0"] = match;
+  const daysInMonth = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+  if (
+    Number(month) < 1 ||
+    Number(month) > 12 ||
+    Number(day) < 1 ||
+    Number(day) > daysInMonth ||
+    Number(hour) > 23 ||
+    Number(minute) > 59 ||
+    Number(second) > 59
+  ) {
+    return { error: "The schedule time is not a real date and time." };
+  }
+
+  const when = new Date(raw);
+  if (Number.isNaN(when.getTime())) {
+    return { error: "The schedule time is not a real date and time." };
+  }
+  return { value: when.toISOString() };
+}
+
+/**
  * Validate a post from the UI or the agent.
  * Instagram is checked for an image here. The JPEG bytes are checked at
  * publish time, when the URL can be fetched.
  */
-export function buildPost(input, now = new Date()) {
+export function buildPost(input, now = new Date(), { allowPastSchedule = false } = {}) {
   const problems = [];
 
   const facebook = text(input.facebook);
   const instagram = text(input.instagram);
   const image = text(input.image);
+  const schedule = parseSchedule(input.scheduledAt);
 
   if (!facebook && !instagram) {
     problems.push("Add text for Facebook or Instagram.");
@@ -44,6 +87,14 @@ export function buildPost(input, now = new Date()) {
   }
   if (image && !/^https:\/\//i.test(image)) {
     problems.push("The image URL must start with https://.");
+  }
+  if (schedule.error) problems.push(schedule.error);
+  if (
+    schedule.value &&
+    !allowPastSchedule &&
+    new Date(schedule.value).getTime() <= now.getTime()
+  ) {
+    problems.push("The schedule time must be in the future.");
   }
   if (problems.length) throw new ValidationError(problems);
 
@@ -61,7 +112,8 @@ export function buildPost(input, now = new Date()) {
     image: image || null,
     alt: text(input.alt).slice(0, 1000) || null,
     platforms,
-    status: "draft",
+    scheduledAt: schedule.value,
+    status: schedule.value ? "scheduled" : "draft",
     results: null,
     createdAt: now.toISOString(),
     publishedAt: null,

@@ -20,6 +20,73 @@ let state = { posts: [], accounts: null, demo: false };
 let view = "posts";
 let editingId = null;
 
+const UK_TZ = "Europe/London";
+
+function ukParts(date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: UK_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+  };
+}
+
+// Turn a datetime-local value, read as UK wall time, into an ISO instant.
+function ukWallToIso(value) {
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) return "";
+  const [, y, m, d, h, min] = match.map(Number);
+  const wall = Date.UTC(y, m - 1, d, h, min);
+  const offsetAt = (ms) => {
+    const p = ukParts(new Date(ms));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms;
+  };
+  let instant = wall - offsetAt(wall);
+  instant = wall - offsetAt(instant);
+  return new Date(instant).toISOString();
+}
+
+// Turn a stored ISO instant into a datetime-local value in UK time.
+function isoToUkWall(iso) {
+  if (!iso) return "";
+  const p = ukParts(new Date(iso));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+}
+
+function ukTimeText(iso) {
+  try {
+    return new Date(iso).toLocaleString("en-GB", {
+      timeZone: UK_TZ,
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function syncComposerButton() {
+  const button = submitButton();
+  if (!button) return;
+  if (editingId) button.textContent = "Save changes";
+  else button.textContent = $("f-schedule").value ? "Schedule post" : "Save draft";
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, {
     headers: { "content-type": "application/json" },
@@ -86,8 +153,9 @@ function openComposer(post = null) {
   $("f-instagram").value = post?.instagram || "";
   $("f-image").value = post?.image || "";
   $("f-alt").value = post?.alt || "";
-  submitButton().textContent = editingId ? "Save changes" : "Save draft";
+  $("f-schedule").value = isoToUkWall(post?.scheduledAt);
   $("composer").hidden = false;
+  syncComposerButton();
   $("f-facebook").focus();
 }
 
@@ -95,7 +163,7 @@ function closeComposer() {
   editingId = null;
   $("composer").reset();
   $("composer").hidden = true;
-  submitButton().textContent = "Save draft";
+  syncComposerButton();
 }
 
 function platformText(post) {
@@ -115,6 +183,7 @@ function statusText(status) {
   return (
     {
       draft: "Draft",
+      scheduled: "Scheduled",
       published: "Published",
       partial: "Partly published",
       failed: "Failed",
@@ -130,7 +199,11 @@ function renderPosts() {
   for (const post of state.posts) {
     const actions = node("div", { class: "actions spacer" });
 
-    if (post.status === "draft" || post.status === "failed") {
+    if (
+      post.status === "draft" ||
+      post.status === "scheduled" ||
+      post.status === "failed"
+    ) {
       const edit = node("button", {
         type: "button",
         class: "secondary",
@@ -144,9 +217,16 @@ function renderPosts() {
     }
 
     if (post.status !== "published") {
-      const publish = node("button", { type: "button", text: "Publish" });
+      const publish = node("button", {
+        type: "button",
+        text: post.status === "scheduled" ? "Publish now" : "Publish",
+      });
       publish.addEventListener("click", async () => {
-        if (!confirm(`Publish "${post.name}" now?`)) return;
+        const question =
+          post.status === "scheduled" && post.scheduledAt
+            ? `Publish "${post.name}" now? It is scheduled for ${ukTimeText(post.scheduledAt)} UK time.`
+            : `Publish "${post.name}" now?`;
+        if (!confirm(question)) return;
         setBusy(publish, true);
         notice("Publishing…");
         try {
@@ -263,6 +343,9 @@ function renderPosts() {
 }
 
 function dateText(post) {
+  if (post.status === "scheduled" && post.scheduledAt) {
+    return `Scheduled for ${ukTimeText(post.scheduledAt)} UK time`;
+  }
   const raw = post.publishedAt || post.createdAt;
   if (!raw) return "";
   try {
@@ -433,16 +516,21 @@ $("cancel").addEventListener("click", () => {
   closeComposer();
 });
 
+$("f-schedule").addEventListener("input", syncComposerButton);
+
 $("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;
   const editing = editingId;
+  const scheduleValue = $("f-schedule").value;
+  const scheduledAt = scheduleValue ? ukWallToIso(scheduleValue) : "";
   const payload = {
     name: $("f-name").value,
     facebook: $("f-facebook").value,
     instagram: $("f-instagram").value,
     image: $("f-image").value,
     alt: $("f-alt").value,
+    scheduledAt,
   };
 
   setBusy(button, true);
@@ -452,7 +540,13 @@ $("composer").addEventListener("submit", async (event) => {
       body: JSON.stringify(payload),
     });
     closeComposer();
-    notice(editing ? "Changes saved." : "Draft saved.");
+    notice(
+      editing
+        ? "Changes saved."
+        : scheduledAt
+          ? "Post scheduled."
+          : "Draft saved.",
+    );
     await load();
   } catch (error) {
     notice(error.message, true);

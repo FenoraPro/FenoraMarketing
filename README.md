@@ -145,13 +145,36 @@ Saving makes a draft. **Publish** asks for confirmation, then sends it. Each
 platform reports its own result, and the result stays visible on the post. A
 failure on one does not block the other.
 
-- **Edit** changes a draft or a failed post.
+**Schedule (UK time, optional):** choose a date and time in the New post form.
+Saving puts the post in **Scheduled**, and the list shows its time in UK time.
+Leave the field empty to save a draft. A scheduled post can still be edited,
+and **Publish now** sends it early.
+
+- **Edit** changes a draft, a scheduled post or a failed post.
 - Publishing again only retries the platform that failed. A post that is fully
   published cannot be sent twice.
 - Two presses of Publish at the same time send once. The second gets "This
   post is already being published."
 - **Remove** deletes the record here. A post that is already published stays
   on Facebook or Instagram.
+
+### Scheduled posts
+
+A scheduled post stays in the desk until its time has passed. The live site
+checks for due posts whenever `POST /api/cron` is called.
+
+- `.github/workflows/publish-scheduled.yml` calls that endpoint every five
+  minutes on GitHub Actions. It needs no secret. The endpoint can only publish
+  posts whose scheduled time has already passed, and the publish lock stops a
+  post from being sent twice.
+- GitHub can delay a scheduled workflow by a few minutes at busy times. A post
+  set for 2:00 pm goes out on the first tick at or after 2:00 pm.
+- On success the post becomes **Published** and its schedule is cleared. If a
+  platform fails, the post becomes **Failed** or **Partly published** and is not
+  retried on every tick. Fix the cause, then press **Publish** to retry only the
+  platform that failed.
+- The GitHub workflow is on the `main` branch. If the site moves to another
+  domain, update the address in the workflow.
 
 ### Instagram rules
 
@@ -197,6 +220,20 @@ curl -sS -X POST "$URL/api/posts" \
   }'
 ```
 
+Add `"scheduledAt": "2026-12-20T14:00:00Z"` to create a scheduled post. The time
+must be an ISO 8601 date and time with a time zone, and it must be in the
+future. Send `"scheduledAt": ""` in a PUT to clear the schedule and return the
+post to draft.
+
+Publish anything that is due (the same call the GitHub Actions workflow makes):
+
+```bash
+curl -sS -X POST "$URL/api/cron"
+```
+
+It returns `{ "ok": true, "due": 1, "published": [{ "id": "...", "status": "published" }] }`.
+Calling it when nothing is due returns `due: 0` and changes nothing.
+
 Change a draft or a failed post:
 
 ```bash
@@ -230,7 +267,8 @@ curl -sS -X DELETE "$URL/api/posts/POST_ID" \
 ```
 
 The response from `/api/state` holds the accounts (names only), every post,
-the status, and per-platform results. It never holds access tokens.
+the status, `scheduledAt` for a scheduled post, and per-platform results. It
+never holds access tokens.
 
 ## Local development
 

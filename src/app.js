@@ -17,6 +17,11 @@ import { createStore } from "./store.js";
 const COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_MAX_TRIES = 8;
+// One scheduled post can take several seconds on both platforms. Limiting a
+// tick keeps the work inside the function time limit; the next tick picks up
+// anything left over.
+const MAX_DUE_PER_TICK = 3;
+const CRON_LOCK = "cron:tick";
 
 export function createApp(config) {
   const store = config.store || createStore(config);
@@ -100,6 +105,13 @@ export function createApp(config) {
         const [, platform, step] = authRoute;
         if (step === "start") return await startLogin(req, res, origin, platform);
         return await finishLogin(req, res, url, origin, platform);
+      }
+
+      // A safe, idempotent tick for scheduled posts. It needs no key
+      // because it can only publish posts whose scheduled time has already
+      // passed, and the publish lock stops any post from going out twice.
+      if (path === "/api/cron" && (req.method === "POST" || req.method === "GET")) {
+        return await runSchedule(res);
       }
 
       const mode = authMode(req);
@@ -295,12 +307,17 @@ export function createApp(config) {
   }
 
   async function publish(req, res, id) {
+    const result = await publishPost(id);
+    return json(res, result.status, result.body);
+  }
+
+  async function publishPost(id) {
     const initial = await store.load();
     const found = initial.posts.find((item) => item.id === id);
 
-    if (!found) return json(res, 404, { error: "That post does not exist." });
+    if (!found) return { status: 404, body: { error: "That post does not exist." } };
     if (found.status === "published") {
-      return json(res, 409, { error: "This post is already published." });
+      return { status: 409, body: { error: "This post is already published." } };
     }
 
     // Claim the post before any network call. A double click or a second
@@ -308,7 +325,7 @@ export function createApp(config) {
     const lockName = `publish:${id}`;
     const claimed = await store.lock(lockName, 90);
     if (!claimed) {
-      return json(res, 409, { error: "This post is already being published." });
+      return { status: 409, body: { error: "This post is already being published." } };
     }
 
     // Keep the lock when a sent post cannot be saved. The lock then stops a
@@ -318,7 +335,7 @@ export function createApp(config) {
       const state = await store.load();
       const post = state.posts.find((item) => item.id === id);
 
-      if (!post) return json(res, 404, { error: "That post does not exist." });
+      if (!post) return { status: 404, body: { error: "That post does not exist." } };
 
       const done = new Set(
         (post.results || []).filter((result) => result.ok).map((r) => r.platform),
@@ -326,7 +343,7 @@ export function createApp(config) {
       const pending = post.platforms.filter((platform) => !done.has(platform));
 
       if (!pending.length) {
-        return json(res, 409, { error: "This post is already published." });
+        return { status: 409, body: { error: "This post is already published." } };
       }
 
       const results = await Promise.all(
@@ -352,6 +369,9 @@ export function createApp(config) {
               : target.results.some((result) => result.ok)
                 ? "partial"
                 : "failed";
+            // A scheduled post is no longer waiting once it has been sent.
+            // A failed send stays failed so it is not retried on every tick.
+            target.scheduledAt = null;
             if (target.results.some((result) => result.ok)) {
               target.publishedAt = target.publishedAt || new Date().toISOString();
             }
@@ -362,22 +382,77 @@ export function createApp(config) {
       } catch (error) {
         keepLock = true;
         console.error("Could not save the publish result:", error);
-        return json(res, 503, {
-          error:
-            "The post was sent, but the result could not be saved. Check the Page and Instagram. Do not publish again for a minute.",
-          results,
-        });
+        return {
+          status: 503,
+          body: {
+            error:
+              "The post was sent, but the result could not be saved. Check the Page and Instagram. Do not publish again for a minute.",
+            results,
+          },
+        };
       }
 
-      if (!saved) return json(res, 404, { error: "That post does not exist." });
-      return json(res, 200, { post: viewPost(saved) });
+      if (!saved) return { status: 404, body: { error: "That post does not exist." } };
+      return { status: 200, body: { post: viewPost(saved) } };
     } finally {
       if (!keepLock) await store.unlock(lockName);
     }
   }
 
+  /**
+   * Publish the scheduled posts that are due. This is the safe tick behind
+   * the GitHub Actions workflow (and any other cron runner). Calling it more
+   * often than needed never posts twice: the status and publish lock guard it.
+   */
+  async function runSchedule(res) {
+    const claimed = await store.lock(CRON_LOCK, 90);
+    if (!claimed) {
+      return json(res, 200, { ok: true, busy: true, due: 0, published: [] });
+    }
+
+    try {
+      const state = await store.load();
+      const now = Date.now();
+      const due = (state.posts || [])
+        .filter(
+          (post) =>
+            post.status === "scheduled" &&
+            post.scheduledAt &&
+            Date.parse(post.scheduledAt) <= now,
+        )
+        .sort(
+          (left, right) =>
+            Date.parse(left.scheduledAt) - Date.parse(right.scheduledAt) ||
+            String(left.createdAt).localeCompare(String(right.createdAt)),
+        )
+        .slice(0, MAX_DUE_PER_TICK);
+
+      const published = [];
+      for (const post of due) {
+        const result = await publishPost(post.id);
+        published.push({
+          id: post.id,
+          status: result.status === 200 ? result.body.post.status : "skipped",
+          ...(result.status !== 200 && result.body?.error
+            ? { error: result.body.error }
+            : {}),
+        });
+      }
+
+      return json(res, 200, {
+        ok: true,
+        now: new Date(now).toISOString(),
+        due: due.length,
+        published,
+      });
+    } finally {
+      await store.unlock(CRON_LOCK);
+    }
+  }
+
   async function editPost(req, res, id) {
     const body = await readJson(req);
+    const now = new Date();
 
     const next = await updateState((state) => {
       const post = state.posts.find((item) => item.id === id);
@@ -386,20 +461,36 @@ export function createApp(config) {
       if (post.status === "published" || post.status === "partial") {
         throw new HttpError(
           409,
-          "Only a draft or a failed post can be edited. Make a new post instead.",
+          "Only a draft, a scheduled post or a failed post can be edited. Make a new post instead.",
         );
       }
 
       // A partial edit keeps every field it does not name. An explicit empty
       // string still clears a field.
-      const edited = buildPost({
-        name: post.name,
-        facebook: post.facebook,
-        instagram: post.instagram,
-        image: post.image,
-        alt: post.alt,
-        ...body,
-      });
+      const edited = buildPost(
+        {
+          name: post.name,
+          facebook: post.facebook,
+          instagram: post.instagram,
+          image: post.image,
+          alt: post.alt,
+          scheduledAt: post.scheduledAt || null,
+          ...body,
+        },
+        now,
+        { allowPastSchedule: true },
+      );
+
+      // Keeping an existing past schedule is fine while the tick catches up.
+      // Setting a new one must still point to the future.
+      if (
+        edited.scheduledAt &&
+        edited.scheduledAt !== (post.scheduledAt || null) &&
+        new Date(edited.scheduledAt).getTime() <= now.getTime()
+      ) {
+        throw new ValidationError(["The schedule time must be in the future."]);
+      }
+
       const updated = {
         ...post,
         name: edited.name,
@@ -408,7 +499,8 @@ export function createApp(config) {
         image: edited.image,
         alt: edited.alt,
         platforms: edited.platforms,
-        status: "draft",
+        scheduledAt: edited.scheduledAt,
+        status: edited.scheduledAt ? "scheduled" : "draft",
         results: null,
         publishedAt: null,
       };
@@ -565,6 +657,7 @@ function viewPost(post) {
     alt: post.alt || null,
     platforms: post.platforms || [],
     status: post.status || "draft",
+    scheduledAt: post.scheduledAt || null,
     results: post.results || null,
     createdAt: post.createdAt || null,
     publishedAt: post.publishedAt || null,

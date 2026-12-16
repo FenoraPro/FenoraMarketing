@@ -215,6 +215,11 @@ textarea {
   color: var(--muted);
 }
 
+.status.scheduled {
+  background: #fbf3dd;
+  color: var(--amber);
+}
+
 .status.published {
   background: var(--green-soft);
   color: var(--green);

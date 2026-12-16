@@ -76,3 +76,45 @@ test("a JPEG link gives no warning", () => {
   });
   assert.deepEqual(postWarnings(post), []);
 });
+
+test("a future schedule is stored in UTC and makes the post scheduled", () => {
+  const post = buildPost(
+    {
+      facebook: "At two",
+      scheduledAt: "2026-12-16T14:00:00+00:00",
+    },
+    new Date("2026-12-16T09:00:00Z"),
+  );
+  assert.equal(post.scheduledAt, "2026-12-16T14:00:00.000Z");
+  assert.equal(post.status, "scheduled");
+});
+
+test("a schedule in summer time is converted from the offset", () => {
+  const post = buildPost(
+    { facebook: "Summer", scheduledAt: "2026-07-01T14:00:00+01:00" },
+    new Date("2026-06-30T09:00:00Z"),
+  );
+  assert.equal(post.scheduledAt, "2026-07-01T13:00:00.000Z");
+});
+
+test("a schedule needs a real time zone, a real date and a future time", () => {
+  const now = new Date("2026-12-16T09:00:00Z");
+  assert.throws(
+    () => buildPost({ facebook: "x", scheduledAt: "2026-12-16T14:00" }, now),
+    /time zone/,
+  );
+  assert.throws(
+    () => buildPost({ facebook: "x", scheduledAt: "2026-02-31T14:00:00Z" }, now),
+    /real date/,
+  );
+  assert.throws(
+    () => buildPost({ facebook: "x", scheduledAt: "2026-12-16T08:59:59Z" }, now),
+    /future/,
+  );
+});
+
+test("an empty schedule leaves a draft", () => {
+  const post = buildPost({ facebook: "Draft", scheduledAt: "" });
+  assert.equal(post.scheduledAt, null);
+  assert.equal(post.status, "draft");
+});
