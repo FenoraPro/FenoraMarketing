@@ -17,8 +17,26 @@
       "path": "/api/cron",
       "requestMethod": "POST"
     },
+    "publish-due-posts-8am-uk": {
+      "schedule": "0 8 * * *",
+      "timezone": "Europe/London",
+      "path": "/api/cron",
+      "requestMethod": "POST"
+    },
+    "publish-due-posts-1230pm-uk": {
+      "schedule": "30 12 * * *",
+      "timezone": "Europe/London",
+      "path": "/api/cron",
+      "requestMethod": "POST"
+    },
     "publish-due-posts-2pm-uk": {
       "schedule": "0 14 * * *",
+      "timezone": "Europe/London",
+      "path": "/api/cron",
+      "requestMethod": "POST"
+    },
+    "publish-due-posts-530pm-uk": {
+      "schedule": "30 17 * * *",
       "timezone": "Europe/London",
       "path": "/api/cron",
       "requestMethod": "POST"

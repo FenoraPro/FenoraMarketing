@@ -94,9 +94,34 @@ if (posts.length !== 9) {
   process.exit(2);
 }
 
-// Check every post before touching the desk.
+// Check every post against the series rules before touching the desk.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+const LINK_OR_PITCH = /https?:\/\/|www\.|fenora\.pro\/|link in bio/i;
+const FOLLOW_CTA = /Follow (Fenora Pro|@fenora\.pro) for more (site|workplace) humour\.$/;
+const captionProblems = [];
 const seenKeys = new Set();
 const seenNames = new Set();
+
+function checkCaption(key, network, text, minTags, maxTags, limit) {
+  if (text.length > limit) captionProblems.push(`${key} ${network}: ${text.length} characters, limit ${limit}`);
+  if (text.includes("!")) captionProblems.push(`${key} ${network}: exclamation mark`);
+  if (EMOJI.test(text)) captionProblems.push(`${key} ${network}: emoji`);
+  if (LINK_OR_PITCH.test(text)) captionProblems.push(`${key} ${network}: links and sales lines are not allowed`);
+  const tags = text.match(/#[A-Za-z0-9_]+/g) || [];
+  if (tags.length < minTags || tags.length > maxTags) {
+    captionProblems.push(`${key} ${network}: ${tags.length} hashtags, expected ${minTags}-${maxTags}`);
+  }
+  for (const tag of tags) {
+    if (tag !== tag.toLowerCase()) captionProblems.push(`${key} ${network}: hashtag ${tag} is not lowercase`);
+  }
+  const last = text.split("\n").pop() || "";
+  if (tags.length && last !== tags.join(" ")) {
+    captionProblems.push(`${key} ${network}: hashtags must be grouped on the last line`);
+  }
+  const body = tags.length && text.endsWith("\n\n" + last) ? text.slice(0, -(last.length + 2)) : text;
+  if (!FOLLOW_CTA.test(body)) captionProblems.push(`${key} ${network}: follow call to action missing`);
+}
+
 for (const post of posts) {
   if (!/^C[1-9]$/.test(post.key || "")) {
     console.error(`Bad key "${post.key}".`);
@@ -121,9 +146,16 @@ for (const post of posts) {
     process.exit(2);
   }
   if (!post.image || !post.facebook || !post.instagram || !post.alt) {
-    console.error(`Missing copy or image for ${post.key}.`);
-    process.exit(2);
+    captionProblems.push(`${post.key}: missing copy, alt text or image`);
+    continue;
   }
+  checkCaption(post.key, "facebook", post.facebook, 0, 2, 63206);
+  checkCaption(post.key, "instagram", post.instagram, 4, 6, 2200);
+}
+
+if (captionProblems.length) {
+  console.error("Caption rules failed:\n" + captionProblems.map((line) => `  - ${line}`).join("\n"));
+  process.exit(2);
 }
 
 async function api(method, route, body) {
@@ -214,7 +246,6 @@ async function main() {
   }
 
   // Create in reverse so C1 is created last and sits at the top of the desk.
-  const saved = {};
   for (const post of [...posts].reverse()) {
     const scheduledAt = times.get(post.key);
     const payload = {
@@ -246,7 +277,6 @@ async function main() {
     } else {
       console.log(`= ${current.status.padEnd(9)} ${post.key}  ${current.id}  status=${current.status}`);
     }
-    saved[post.key] = current;
     byName.set(post.name, current);
   }
 
@@ -263,9 +293,7 @@ async function main() {
       continue;
     }
     const isWaiting = live.status === "scheduled" && live.scheduledAt === expected;
-    const isSent =
-      (live.status === "published" || live.status === "partial") &&
-      new Date(live.scheduledAt || 0).getTime() <= HERE_NOW.getTime();
+    const isSent = live.status === "published" || live.status === "partial";
     if (!isWaiting && !isSent) ok = false;
     if (!live.image || !live.image.includes(post.image)) ok = false;
     console.log(

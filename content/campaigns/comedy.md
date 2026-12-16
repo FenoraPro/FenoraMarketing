@@ -24,13 +24,15 @@ offer, no pricing and no product pitch in any of these posts.
 
   In UTC these are 08:00, 12:30 and 17:30 on each day: December is GMT.
 - **Scheduling:** the desk stores `scheduledAt` in UTC.
-  `scripts/seed-comedy.mjs` creates and updates the nine posts, checks every
-  image is live as a JPEG first, and verifies all nine are scheduled at the
-  exact instant. `vercel.json` calls `POST /api/cron` every 15 minutes plus at
-  14:00 and 18:00 UK time; `.github/workflows/publish-scheduled.yml` calls it
-  every five minutes as a backup. Vercel Schedules start each run within their
-  jitter window, so a post set for 08:00 goes out on the first run at or after
-  08:00. No post is published during seeding.
+  `scripts/seed-comedy.mjs` checks the caption rules in this file, creates and
+  updates the nine posts, checks every image is live as a JPEG first, and
+  verifies all nine are scheduled at the exact instant. `vercel.json` declares
+  Vercel Schedules that call `POST /api/cron` every 15 minutes and daily at
+  08:00, 12:30, 14:00, 17:30 and 18:00 UK time.
+  `.github/workflows/publish-scheduled.yml` is configured to call it every five
+  minutes as a backup. Vercel Schedules start each run within their jitter
+  window, so a post set for 08:00 goes out on the first run at or after 08:00.
+  No post is published during seeding.
 - **Hosting:** images are served from
   `https://fenoramarketing.vercel.app/campaigns/<file>.jpg`.
 - **Voice rules:** see `content/style.md`, section "Comedy posts: The Break
@@ -53,7 +55,7 @@ looking the same:
   and `Comedy for people who build things.` on the right.
 - **Art mix:**
   - C1, C2, C3 and C5 use photography generated for this series.
-  - C6 uses the existing Fenora sunroom photograph with a red "Off duty,
+  - C6 uses the existing campaign sunroom photograph with a red "Off duty,
     still checking" stamp.
   - C4 is a mock group chat built in type; C7 is an illustrated kettle award
     medallion; C8 is a cartoon stud in a hi-vis vest inside a plasterboard

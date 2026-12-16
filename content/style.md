@@ -29,12 +29,17 @@ Pick one, and nothing else:
 2. Answer a question a trade owner already asks.
 3. Show a real screen or drawing with a short explanation.
 4. Announce a change with a date and what it means.
+5. Make people laugh, reply and follow: The Break Room comedy series only
+   (rules below).
 
 ## Shape
 
 1. First line: the fact. No warm-up.
 2. Two or three lines: what changes for the reader.
 3. Last line: one quiet next step, or nothing.
+
+This shape is for sales and product posts. Comedy posts follow the shape in
+"Comedy posts: The Break Room" below.
 
 Facebook can carry a link. Instagram cannot, so use "Link in bio" or no call to
 action. There is no X account in this system.
@@ -80,9 +85,12 @@ Example: `#fenora #windowanddoor #joinery #windows #doors #uktrade`
 
 ## Image
 
-Instagram needs a public JPEG, between 4:5 and 1.91:1. Use published product
-imagery or a real screen. Describe it in the alt text. Do not put text in the
-image unless it is a real product screen.
+Instagram needs a public JPEG, between 4:5 and 1.91:1. Describe it in the alt
+text. For standard product posts, use published product imagery or a real
+screen and do not put text in the image unless it is a real product screen.
+Campaign posters (The Break Room, the billboards) are the exception: their
+headline typography is part of the design and follows the campaign's own
+rules.
 
 ## Examples
 
