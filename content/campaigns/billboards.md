@@ -99,7 +99,7 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 >
 > The enquiry, quote, survey, purchase orders, fitting visit and delivery sit on the same Fenora job record. Nothing is typed twice.
 >
-> See how Fenora works — link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 
@@ -125,9 +125,9 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 
 > £95 a month for the core platform.
 >
-> Every available module, the survey app, the mobile field app and one surveyor seat are included. Extra team or surveyor seats are £15 a month each. Prices exclude VAT.
+> Every available module, the survey app, the mobile field app and one surveyor seat are included. Extra team or surveyor seats are £15 a month each. Prices exclude VAT. No card needed.
 >
-> Start with 60 days free — no card needed. Link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 
@@ -155,7 +155,7 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 >
 > Configure each window or door once. Fenora turns that specification into the drawing, the price and a branded quotation your customer can accept and sign online.
 >
-> See the configurator — link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 
@@ -183,7 +183,7 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 >
 > Fenora prices every configured unit from your own material, glass, hardware and fitting rates. Send a branded, drawn quotation your customer can accept and sign online.
 >
-> See quoting and margin — link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 
@@ -211,7 +211,7 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 >
 > When the customer accepts and signs, the same specification becomes the purchase orders, unit drawings, labels and production timeline. There is no second version of the job to reconcile.
 >
-> See production — link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 
@@ -295,7 +295,7 @@ sash renders; and the whole job set as a seven-word list beside an open window.
 >
 > One platform for the whole window and door job: CRM, window configurator, quoting, site surveys, production, installations and deliveries. Each stage works from what the last one recorded.
 >
-> See the platform — link in bio.
+> Start your 60-day free trial — link in bio.
 >
 > #fenora #windowanddoor #joinery #fenestration #windows #doors
 

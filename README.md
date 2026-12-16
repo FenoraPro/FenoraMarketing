@@ -177,9 +177,10 @@ checks for due posts whenever `POST /api/cron` is called.
   platform fails, the post becomes **Failed** or **Partly published** and is not
   retried on every tick. Fix the cause, then press **Publish** to retry only the
   platform that failed.
-- The Vercel Schedules live in `vercel.json` and the workflow is on the `main`
-  branch. Both call the production domain `fenoramarketing.vercel.app`. If the
-  site moves to another domain, update the address in the workflow.
+- The Vercel Schedules live in `vercel.json` and target `/api/cron` on the
+  production deployment. The GitHub workflow is on the `main` branch and calls
+  `fenoramarketing.vercel.app`. If the site moves to another domain, update the
+  address in the workflow.
 
 ### Instagram rules
 
