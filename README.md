@@ -168,9 +168,9 @@ checks for due posts whenever `POST /api/cron` is called.
   within 1 minute on Pro, within 15 minutes on Hobby. A post set for 2:00 pm
   goes out on the first run at or after 2:00 pm.
 - `.github/workflows/publish-scheduled.yml` also calls that endpoint every five
-  minutes on GitHub Actions, as a backup. It needs no secret. The endpoint can
-  only publish posts whose scheduled time has already passed, and the publish
-  lock stops a post from being sent twice.
+  minutes on GitHub Actions, as a backup, and on each push to `main`. It needs
+  no secret. The endpoint can only publish posts whose scheduled time has
+  already passed, and the publish lock stops a post from being sent twice.
 - GitHub can delay a scheduled workflow by more than a few minutes at busy
   times. The Vercel Schedules are the primary timer.
 - On success the post becomes **Published** and its schedule is cleared. If a

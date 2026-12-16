@@ -5,6 +5,10 @@ on:
     # Check every five minutes. The site publishes a post only once its
     # scheduled time has passed, so ticks before then change nothing.
     - cron: "*/5 * * * *"
+  # A tick on each push confirms the workflow runs; it changes nothing unless
+  # a post is already due.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
