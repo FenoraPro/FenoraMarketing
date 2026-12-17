@@ -137,10 +137,10 @@ In the account list as of 17 Dec 2026:
   `voice-builder`.
 - Run 3: `linkedin-marketing`, `content-research-writer`, `email-marketing-bible`,
   `ads`, `ads-audit`.
+- Run 4: `ads-competitor`, `launch`, `marketing-ideas`, `marketing-psychology`,
+  `humanizer`.
 
-Still to add, 8 skills: `ads-competitor`, `launch`, `marketing-ideas`,
-`marketing-psychology`, `humanizer`, `beautiful-prose`, `copy-editing`,
-`brand-guidelines`.
+Still to add, 3 skills: `beautiful-prose`, `copy-editing`, `brand-guidelines`.
 
 The account allows 5 skill changes per agent run. The rest go in over the
 next few runs, five at a time.
@@ -171,12 +171,12 @@ file is a pointer to the full skill in `.agents/claude-ads/`.
 | `content-research-writer` | `composiohq/awesome-claude-skills@content-research-writer` | yes | yes |
 | Email Marketing Bible | `cosmoblk/email-marketing-bible@email-marketing-bible` | yes | yes |
 | `copywriting` | `coreyhaines31/marketingskills@copywriting` | yes | yes (already there) |
-| `launch-strategy` | `coreyhaines31/marketingskills@launch` (the skill is named `launch`) | yes | no |
-| `marketing-ideas` | `coreyhaines31/marketingskills@marketing-ideas` | yes | no |
-| `marketing-psychology` | `coreyhaines31/marketingskills@marketing-psychology` | yes | no |
-| Competitive Ads Extractor | `AgriciDaniel/claude-ads@ads-competitor` | yes, in `.agents/claude-ads/` | no |
+| `launch-strategy` | `coreyhaines31/marketingskills@launch` (the skill is named `launch`) | yes | yes |
+| `marketing-ideas` | `coreyhaines31/marketingskills@marketing-ideas` | yes | yes |
+| `marketing-psychology` | `coreyhaines31/marketingskills@marketing-psychology` | yes | yes |
+| Competitive Ads Extractor | `AgriciDaniel/claude-ads@ads-competitor` | yes, in `.agents/claude-ads/` | yes |
 | Claude Ads Audit | `AgriciDaniel/claude-ads@ads-audit` | yes, in `.agents/claude-ads/` | yes |
-| Humanizer | `blader/humanizer@humanizer` | yes | no |
+| Humanizer | `blader/humanizer@humanizer` | yes | yes |
 | `beautiful-prose` | `shadowpr0/beautiful_prose@beautiful-prose` | yes | no |
 | `copy-editing` | `coreyhaines31/marketingskills@copy-editing` | yes | no |
 | Impeccable | `npx impeccable install --project --yes --no-hooks` | yes (`.claude` and `.github`) | yes (already there) |
