@@ -88,11 +88,14 @@ function validate() {
       if (tags.some((t) => t !== t.toLowerCase())) {
         errors.push(`${tag}: ${field} hashtags must be lowercase.`);
       }
-      tags.forEach((t) => {
-        if (copy.lastIndexOf(t) + t.length < copy.length - 4) {
-          errors.push(`${tag}: ${field} hashtag ${t} is not at the end.`);
-        }
-      });
+      const lastLine = copy.split("\n").map((line) => line.trim()).filter(Boolean).pop() || "";
+      const lastTokens = lastLine.split(/\s+/).filter(Boolean);
+      if (!lastTokens.length || !lastTokens.every((t) => /^#[a-z0-9_]+$/.test(t))) {
+        errors.push(`${tag}: ${field} must end with a line of hashtags only.`);
+      }
+      if (lastTokens.length !== tags.length) {
+        errors.push(`${tag}: ${field} has hashtags outside the last line.`);
+      }
       if (field === "facebook") {
         if (tags.length > 2) errors.push(`${tag}: facebook has ${tags.length} hashtags (max 2).`);
       } else {
