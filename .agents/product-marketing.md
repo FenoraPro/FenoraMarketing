@@ -1,0 +1,109 @@
+# Fenora marketing context
+
+Version: 1.0 (17 Dec 2026)
+
+This is the shared context every marketing and content skill reads before it
+writes anything for Fenora. It is drafted from the repository, `content/style.md`
+and the earlier campaigns, not from a client interview. Correct anything that
+is wrong. Facts that are not recorded here are marked `[NEED: ...]` and are not
+invented.
+
+## 1. Product overview
+
+- **One line:** Fenora is software for the businesses that make and fit windows
+  and doors.
+- **What it does:** it turns an accepted quote or specification into unit
+  drawings, labels and supplier purchase orders. The workshop builds what the
+  customer agreed, not a second version of it.
+- **Category:** job workflow software for UK window, door and joinery businesses.
+- **Type:** SaaS (web platform).
+- **Pricing:** core platform £95 a month, £15 per extra seat, Planning Job
+  Search £25. Excluding VAT.
+- **Never say:** that Fenora makes windows. Fenora is software for the
+  businesses that do.
+
+## 2. Target audience
+
+- UK window and door businesses: manufacturers, installers, joinery workshops,
+  retailers and importers.
+- Users and buyers: the owner, the office manager, the fitters and the workshop.
+- They know the trade. Do not explain it to them.
+
+## 3. Personas
+
+- **Owner / office manager:** cares about margin, mistakes and how long a job
+  takes from enquiry to fitting.
+- **Fitter / workshop:** cares about the drawing being right and the parts
+  arriving on time. The Break Room comedy posts speak directly to them.
+
+## 4. Problems and pain points
+
+- A customer agrees one thing and the workshop builds another.
+- Quotes, drawings, labels and purchase orders live in different places.
+- Work is planned twice because the office and the van have different versions.
+
+## 5. Competitive landscape
+
+`[NEED: named competitors]` The repository does not record any. Do not guess.
+
+## 6. Differentiation
+
+- One workflow from accepted quote to unit drawings, labels and purchase
+  orders.
+- Built for the window and door trade, not a general toolkit.
+
+## 7. Objections and anti-personas
+
+- `[NEED: top objections heard in sales]`
+- Anti-persona: businesses outside the window, door and joinery trade.
+
+## 8. Switching dynamics
+
+`[NEED: what makes a trade business switch, and what holds them back]`
+
+## 9. Customer language
+
+- Words to use: the workshop, the fitters, the office, quote, survey,
+  production, fitting, delivery, margin, unit drawings, labels, purchase orders.
+- Words to avoid: revolutionary, game-changing, seamless, unlock, empower,
+  innovative, streamline, hype.
+- Sound like: plain, specific, British English. Short sentences. One idea each.
+
+## 10. Brand voice and off-limits
+
+- **British English.** "Colour", "organisation", "metre".
+- **No exclamation marks, no emoji in the main copy.**
+- **No hype.** Only claim what the product page claims. Do not invent customer
+  names, numbers, savings or awards.
+- **Features in development** are described as in development.
+- **Social channels:** Facebook Page (Fenora Pro) and Instagram
+  (@fenora.pro). No X account.
+- **Hashtags:** Instagram 4 to 6, lowercase, at the end. Facebook 0 to 2.
+- **Off-limits phrasing:** "game-changing", "revolutionary", "seamless",
+  "unlock your potential", "empower", "all-in-one platform", and any invented
+  statistic.
+- **Comedy (The Break Room):** follows, likes and shares first, never sales.
+  No links, no trial, no pricing. Jokes target the work, never a person's
+  identity, body or background. Full rules are in `content/style.md`.
+
+## 11. Brand look
+
+- Fenora pine `#0B2B24`, paper `#F4EEDF`, butter `#F2CB47`, signal red
+  `#E9522E`, hi-vis lime `#D9F03F`.
+- Display type Anton, twists Instrument Serif Italic, labels Instrument Sans,
+  chat and stamps JetBrains Mono.
+- Series masthead "The Break Room" with the post number. Footer
+  "Follow Fenora for more site humour" / "Comedy for people who build things."
+- Images: 1080 x 1350 px 4:5 JPEG, under 1 MB.
+
+## 12. Goals and content pillars
+
+- **Primary goal right now:** grow followers and engagement on Facebook and
+  Instagram. Do not sell the platform in the comedy series.
+- **Pillars:** window and fitting humour; site banter between office and van;
+  the job workflow (enquiry, quote, survey, production, fitting, delivery,
+  margin); product changes with a date and what they mean.
+
+## 13. Changelog
+
+- 1.0 (17 Dec 2026): first draft from the repository.

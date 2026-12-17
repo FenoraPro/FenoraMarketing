@@ -25,6 +25,9 @@ src/state.js         state shape
 src/vercel.js        adapter from Vercel's web Request/Response to the app
 public/              the two-page screen, plain HTML, CSS and JS
 content/style.md     the Fenora voice guide for posts
+content/skills.md    the marketing and design skills, and how to start them
+.agents/skills/      the 20 marketing skills (SKILL.md plus references)
+.claude/skills/      Impeccable, for Claude Code and this repo's agent
 test/                tests with a fake network
 ```
 

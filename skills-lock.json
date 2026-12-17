@@ -1,0 +1,145 @@
+{
+  "skills": {
+    "ads": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "4d41380ebf67852ae8b8ab1be7dbd6c33516460c06f7309d6b6f18452c6d774a",
+      "skillPath": "skills/ads/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "ads-audit": {
+      "commit": "c2b4bd3f2194a4d8de8b9f015d9806b0cb71f9e8",
+      "computedHash": "3e863917789a1c710fda7db4b59181cfc856cfba5e07c21a5c4bb9838dff9aad",
+      "skillPath": "plugins/paid-ads/skills/ads-audit/SKILL.md",
+      "source": "AgriciDaniel/claude-ads",
+      "sourceType": "github"
+    },
+    "ads-competitor": {
+      "commit": "c2b4bd3f2194a4d8de8b9f015d9806b0cb71f9e8",
+      "computedHash": "78de3f7c5c9ad66bb11f7bdc8c334aed1793418e69f0552e0b9f04f945461cc6",
+      "skillPath": "plugins/paid-ads/skills/ads-competitor/SKILL.md",
+      "source": "AgriciDaniel/claude-ads",
+      "sourceType": "github"
+    },
+    "beautiful-prose": {
+      "commit": "06bf38866c66f1c4f814ae94af336415f2e2f550",
+      "computedHash": "45320a88ed5432798277084f54dc9862a0e6211357dcfd5a283a10e38443f2c9",
+      "skillPath": "SKILL.md",
+      "source": "SHADOWPR0/beautiful_prose",
+      "sourceType": "github"
+    },
+    "brand-guidelines": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "10067cdd9be9cd5d97c741fc6e25830135afa0e11cc71e567b75763e26d08799",
+      "skillPath": "skills/brand-guidelines/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "content-matrix": {
+      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
+      "computedHash": "45423d4893f32ae55d35061ee76671bab07031516781dd1f277c8491dc7abd22",
+      "skillPath": "skills/content-matrix/SKILL.md",
+      "source": "charlie947/social-media-skills",
+      "sourceType": "github"
+    },
+    "content-research-writer": {
+      "commit": "be2a406907dbc61b73e6827ded415c96139d13a2",
+      "computedHash": "8a2dc5dd62822a23284d1ec3196ac04ec85ac3d59a4934394856b54f19e67282",
+      "skillPath": "content-research-writer/SKILL.md",
+      "source": "ComposioHQ/awesome-claude-skills",
+      "sourceType": "github"
+    },
+    "content-strategy": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "36d68269151f5cf18c122516124e9427a1034132a2eb4ba977cb96a6c5ab927c",
+      "skillPath": "skills/content-strategy/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copy-editing": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "f419f842fb99de48fbc60d5b0105608c44e1f5a0cd7bff6e13785055bc1a4c30",
+      "skillPath": "skills/copy-editing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "email-marketing-bible": {
+      "commit": "09467c2c45772a8c45341d75011ddfc780094c38",
+      "computedHash": "0273341f3f6c8b1c3a9c9dc6e3d7f83da6c8849d1c6622ebb2858f5f6ab206ec",
+      "skillPath": "SKILL.md",
+      "source": "CosmoBlk/email-marketing-bible",
+      "sourceType": "github"
+    },
+    "graphic-designer": {
+      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
+      "computedHash": "f2c09405144d0ff472031679d5b310c850fd35bb537862c4f9b261b7543fcd40",
+      "skillPath": "skills/graphic-designer/SKILL.md",
+      "source": "charlie947/social-media-skills",
+      "sourceType": "github"
+    },
+    "humanizer": {
+      "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+      "computedHash": "5b1f74c933f91161808a82179bbd2b93b2d352c7275ca04e74bd4d691651a6ab",
+      "skillPath": "SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github"
+    },
+    "launch": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "ea7699102ca69abb4fe293b02ccb7335cf9aa5a5d0151536ed4d4107b7393654",
+      "skillPath": "skills/launch/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "linkedin-marketing": {
+      "commit": "5fee38cb1736ff6e28d6cb2360fd04239622517f",
+      "computedHash": "49ecbf49b91d277962454767d66f4e16947420ea949843fe4fa633a8ba466b30",
+      "skillPath": "SKILL.md",
+      "source": "sergebulaev/linkedin-skills",
+      "sourceType": "github"
+    },
+    "marketing-ideas": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "98eaa42d604e487b9b39d8dd894bba95fb86d53154f5481f797ca23b8600d336",
+      "skillPath": "skills/marketing-ideas/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "marketing-psychology": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "9542dca644cf683b8d171b962054679a51b2e740bfad0692c2edcfd85d129c9c",
+      "skillPath": "skills/marketing-psychology/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "post-writer": {
+      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
+      "computedHash": "ced6080d085e7a13ecd09d4edd3e5d2cc7ce5a61244b63142842552e02811306",
+      "skillPath": "skills/post-writer/SKILL.md",
+      "source": "charlie947/social-media-skills",
+      "sourceType": "github"
+    },
+    "product-marketing": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "c1106720e3d801e9b731110ef22e7b1b055f65a4de32136762683307a74707bc",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "voice-builder": {
+      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
+      "computedHash": "ff374f3d1fa08711a0a24bd4e4b61efafaaa16ff938568c7b865328dcd760997",
+      "skillPath": "skills/voice-builder/SKILL.md",
+      "source": "charlie947/social-media-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
