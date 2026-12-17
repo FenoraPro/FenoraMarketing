@@ -54,6 +54,10 @@ action. There is no X account in this system.
 
 ## Comedy posts: The Break Room
 
+Paused on 17 December 2026. The scheduled Break Room posts were deleted and
+the brand moved to the clean poster system in "Image" below. The rules stay
+here in case the series returns.
+
 **The Break Room** is Fenora's comedy series. Its job is follows and shares,
 not sales. No links, no trial, no pricing, no product pitch. The brand is
 present as the series masthead and a follow line only.
@@ -88,9 +92,20 @@ Example: `#fenora #windowanddoor #joinery #windows #doors #uktrade`
 Instagram needs a public JPEG, between 4:5 and 1.91:1. Describe it in the alt
 text. For standard product posts, use published product imagery or a real
 screen and do not put text in the image unless it is a real product screen.
-Campaign posters (The Break Room, the billboards) are the exception: their
-headline typography is part of the design and follows the campaign's own
-rules.
+
+Campaign posters follow the clean poster system set on 17 December 2026 (see
+`content/campaigns/clean.md`):
+
+- 1080 x 1350 px, 4:5 JPEG, under 1 MB.
+- Archivo only, weights 400 to 900. No italic, no second typeface.
+- The Fenora mark with the FENORA wordmark top left, the index `NN / 14` top
+  right, and the footer `fenora.pro` / `60 DAYS FREE · NO CARD`.
+- Flat colour fields: pine `#0B2B24`, paper `#F3EDDF`, cream `#FBF6EA`, butter
+  `#F2CB47`, red `#E9522E`, ink `#0C1411`.
+- One uppercase Archivo 800 headline with a full stop, one support line of no
+  more than two lines, and one real photograph or real product screen in a
+  white card. No badges, no starbursts, no fake UI, no AI-generated imagery.
+- Alt text describes the poster, the screen and the footer.
 
 ## Examples
 

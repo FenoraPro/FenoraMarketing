@@ -91,22 +91,31 @@ invented.
 
 ## 11. Brand look
 
-- Fenora pine `#0B2B24`, paper `#F4EEDF`, butter `#F2CB47`, signal red
-  `#E9522E`, hi-vis lime `#D9F03F`.
-- Display type Anton, twists Instrument Serif Italic, labels Instrument Sans,
-  chat and stamps JetBrains Mono.
-- Series masthead "The Break Room" with the post number. Footer
-  "Follow Fenora for more site humour" / "Comedy for people who build things."
+- **Direction (set 17 December 2026): clean, professional, minimal.** Archivo
+  only, the Fenora logo, flat colour fields, real photographs and real product
+  screens. No AI-generated imagery, no italic, no second typeface, no badges,
+  no useless sections. Full system in `content/campaigns/clean.md`.
+- Colours: pine `#0B2B24`, paper `#F3EDDF`, cream `#FBF6EA`, butter `#F2CB47`,
+  red `#E9522E`, ink `#0C1411`. (Older hi-vis lime `#D9F03F` is retired.)
+- Poster grid: Fenora mark and FENORA wordmark top left, index `NN / 14` top
+  right, footer `fenora.pro` / `60 DAYS FREE · NO CARD`. Uppercase Archivo 800
+  headline with a full stop, one support line of up to two lines, one real
+  photograph or one real product screen in a white card.
 - Images: 1080 x 1350 px 4:5 JPEG, under 1 MB.
+- Retired: Anton, Instrument Serif Italic, Instrument Sans, JetBrains Mono,
+  and The Break Room masthead (series paused 17 December 2026).
 
 ## 12. Goals and content pillars
 
-- **Primary goal right now:** grow followers and engagement on Facebook and
-  Instagram. Do not sell the platform in the comedy series.
-- **Pillars:** window and fitting humour; site banter between office and van;
-  the job workflow (enquiry, quote, survey, production, fitting, delivery,
-  margin); product changes with a date and what they mean.
+- **Primary goal right now:** sign-ups for the 60-day free trial from UK window
+  and door businesses, through the clean campaign (N01 to N14, drafts in the
+  desk). The Break Room comedy series is paused.
+- **Pillars:** the job workflow (enquiry, quote, survey, production, fitting,
+  delivery, margin); the offer and pricing; product screens shown plainly;
+  product changes with a date and what they mean.
 
 ## 13. Changelog
 
 - 1.0 (17 Dec 2026): first draft from the repository.
+- 1.1 (17 Dec 2026): new brand look (Archivo, Fenora logo, clean minimal
+  posters), Break Room paused, goal set to trial sign-ups.
