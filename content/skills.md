@@ -117,11 +117,12 @@ In the account list as of 17 Dec 2026:
 - Run 1: `product-marketing`, `content-strategy`.
 - Run 2: `graphic-designer` (clean copy), `post-writer`, `content-matrix`,
   `voice-builder`.
+- Run 3: `linkedin-marketing`, `content-research-writer`, `email-marketing-bible`,
+  `ads`, `ads-audit`.
 
-Still to add, 13 skills: `linkedin-marketing`, `content-research-writer`,
-`email-marketing-bible`, `ads`, `ads-audit`, `ads-competitor`, `launch`,
-`marketing-ideas`, `marketing-psychology`, `humanizer`, `beautiful-prose`,
-`copy-editing`, `brand-guidelines`.
+Still to add, 8 skills: `ads-competitor`, `launch`, `marketing-ideas`,
+`marketing-psychology`, `humanizer`, `beautiful-prose`, `copy-editing`,
+`brand-guidelines`.
 
 The account allows 5 skill changes per agent run. The rest go in over the
 next few runs, five at a time.
