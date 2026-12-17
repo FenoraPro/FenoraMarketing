@@ -8,7 +8,8 @@ them.
 
 | Location | What it is |
 | --- | --- |
-| `.agents/skills/` | 20 marketing skills, one folder each, with `SKILL.md` and references |
+| `.agents/skills/` | 18 marketing skills, one folder each, with `SKILL.md` and references. `ads-audit` and `ads-competitor` are pointers to the plugin below |
+| `.agents/claude-ads/` | The full claude-ads paid-ads plugin (v3.0.0, commit `c2b4bd3`): 33 skills, shared references, audit worker agents, scripts and the `claude_ads_core` tool |
 | `.claude/skills/impeccable/` | Impeccable 4.13.16: skill, 44 references plus a degraded set, command-line tool |
 | `.github/skills/impeccable/` | The same Impeccable copy for VS Code and Copilot |
 | `.github/agents/`, `.claude/agents/` | Five Impeccable reviewer agents |
@@ -61,14 +62,31 @@ until the user types "send it" after seeing the audience, count and content.
 | Skill | Source | Use it for | Start with |
 | --- | --- | --- | --- |
 | `ads` | coreyhaines31 | Paid ads judgement: are ads worth it, budget split, why cost per result rose | "Should Fenora run Meta ads, and with what budget" |
-| `ads-audit` | AgriciDaniel/claude-ads | Full multi-platform ad account audit (Google, Meta, TikTok and more). Read-only. Needs Python and its requirements | "Audit our Meta ads account" |
-| `ads-competitor` | AgriciDaniel/claude-ads | Research competitor ads from the Meta Ad Library and Google Ads Transparency. Read-only | "What are competitors running on Meta" |
+| `ads-audit` | AgriciDaniel/claude-ads | Full multi-platform ad account audit (Google, Meta, TikTok and more). Read-only. Full skill in `.agents/claude-ads/`; tool needs Python 3.11+ only | "Audit our Meta ads account" |
+| `ads-competitor` | AgriciDaniel/claude-ads | Research competitor ads from the Meta Ad Library and Google Ads Transparency. Read-only. Full skill in `.agents/claude-ads/` | "What are competitors running on Meta" |
 | `launch` | coreyhaines31 | Feature or product launch planning and checklists | "Plan the launch of X" |
 | `marketing-ideas` | coreyhaines31 | 139 growth tactics for little time or budget | "What should we try next to grow followers" |
 | `marketing-psychology` | coreyhaines31 | Why buyers behave as they do; honest persuasion | "Why would this hook work" |
 
 The brief's "Competitive Ads Extractor" is the same job as `ads-competitor`.
 The brief's "Claude Ads Audit" is the same job as `ads-audit`.
+
+**How the ads plugin runs.** `npx skills` copied only the two `SKILL.md`
+files, but these skills need the rest of the claude-ads plugin. The full
+plugin is in `.agents/claude-ads/` (190 files, 2.1 MB; see
+`.agents/claude-ads/SOURCE.md`). Start at
+`.agents/claude-ads/skills/ads-audit/SKILL.md`. Its shared references are in
+`.agents/claude-ads/skills/ads/references/`, and the audit workers are in
+`.agents/claude-ads/agents/`. The `claude_ads_core` tool needs Python 3.11+
+and no extra packages:
+
+```
+PYTHONPATH=.agents/claude-ads python3 -m claude_ads_core --help
+```
+
+The guarded page fetch and the CSV diagnosis script are in
+`.agents/claude-ads/scripts/` (`fetch_page.py`, `diagnose_portable.py`).
+PDF output needs the optional `weasyprint` package.
 
 ### 5. Editing and removing "AI slop"
 
@@ -127,6 +145,9 @@ Still to add, 8 skills: `ads-competitor`, `launch`, `marketing-ideas`,
 The account allows 5 skill changes per agent run. The rest go in over the
 next few runs, five at a time.
 
+The account `ads-audit` entry reads `.agents/skills/ads-audit/SKILL.md`. That
+file is a pointer to the full skill in `.agents/claude-ads/`.
+
 ## Order for a Fenora content job
 
 1. `product-marketing` context (`.agents/product-marketing.md`) and
@@ -140,25 +161,25 @@ next few runs, five at a time.
 
 ## Sources checked on 17 Dec 2026
 
-| Brief name | What it is | Status |
-| --- | --- | --- |
-| `product-marketing-context` | `coreyhaines31/marketingskills@product-marketing` (the skill was renamed) | installed |
-| `brand-guidelines` | `anthropics/skills@brand-guidelines` | installed; see warning above |
-| Charlie Hills Social Media Skills | `charlie947/social-media-skills` (17 skills) | 5 of 17 installed |
-| LinkedIn Skills | `sergebulaev/linkedin-skills` (12 skills) | `linkedin-marketing` installed |
-| `content-strategy` | `coreyhaines31/marketingskills@content-strategy` | installed |
-| `content-research-writer` | `composiohq/awesome-claude-skills@content-research-writer` | installed |
-| Email Marketing Bible | `cosmoblk/email-marketing-bible@email-marketing-bible` | installed |
-| `copywriting` | `coreyhaines31/marketingskills@copywriting` | installed; was already in the account list |
-| `launch-strategy` | `coreyhaines31/marketingskills@launch` (the skill is named `launch`) | installed |
-| `marketing-ideas` | `coreyhaines31/marketingskills@marketing-ideas` | installed |
-| `marketing-psychology` | `coreyhaines31/marketingskills@marketing-psychology` | installed |
-| Competitive Ads Extractor | `AgriciDaniel/claude-ads@ads-competitor` | installed |
-| Claude Ads Audit | `AgriciDaniel/claude-ads@ads-audit` | installed |
-| Humanizer | `blader/humanizer@humanizer` | installed |
-| `beautiful-prose` | `shadowpr0/beautiful_prose@beautiful-prose` | installed |
-| `copy-editing` | `coreyhaines31/marketingskills@copy-editing` | installed |
-| Impeccable | `npx impeccable install --project --yes --no-hooks` | installed (`.claude` and `.github`) |
+| Brief name | What it is | In repo | In account |
+| --- | --- | --- | --- |
+| `product-marketing-context` | `coreyhaines31/marketingskills@product-marketing` (the skill was renamed) | yes | yes |
+| `brand-guidelines` | `anthropics/skills@brand-guidelines` | yes | no; see warning above |
+| Charlie Hills Social Media Skills | `charlie947/social-media-skills` (17 skills) | 4 of 17 | yes (all 4) |
+| LinkedIn Skills | `sergebulaev/linkedin-skills` (12 skills) | `linkedin-marketing` | `linkedin-marketing` |
+| `content-strategy` | `coreyhaines31/marketingskills@content-strategy` | yes | yes |
+| `content-research-writer` | `composiohq/awesome-claude-skills@content-research-writer` | yes | yes |
+| Email Marketing Bible | `cosmoblk/email-marketing-bible@email-marketing-bible` | yes | yes |
+| `copywriting` | `coreyhaines31/marketingskills@copywriting` | yes | yes (already there) |
+| `launch-strategy` | `coreyhaines31/marketingskills@launch` (the skill is named `launch`) | yes | no |
+| `marketing-ideas` | `coreyhaines31/marketingskills@marketing-ideas` | yes | no |
+| `marketing-psychology` | `coreyhaines31/marketingskills@marketing-psychology` | yes | no |
+| Competitive Ads Extractor | `AgriciDaniel/claude-ads@ads-competitor` | yes, in `.agents/claude-ads/` | no |
+| Claude Ads Audit | `AgriciDaniel/claude-ads@ads-audit` | yes, in `.agents/claude-ads/` | yes |
+| Humanizer | `blader/humanizer@humanizer` | yes | no |
+| `beautiful-prose` | `shadowpr0/beautiful_prose@beautiful-prose` | yes | no |
+| `copy-editing` | `coreyhaines31/marketingskills@copy-editing` | yes | no |
+| Impeccable | `npx impeccable install --project --yes --no-hooks` | yes (`.claude` and `.github`) | yes (already there) |
 
 Email Marketing Skill is the same thing as Email Marketing Bible. Unslop is not
 installed.

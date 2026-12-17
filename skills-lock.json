@@ -7,20 +7,6 @@
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
-    "ads-audit": {
-      "commit": "c2b4bd3f2194a4d8de8b9f015d9806b0cb71f9e8",
-      "computedHash": "3e863917789a1c710fda7db4b59181cfc856cfba5e07c21a5c4bb9838dff9aad",
-      "skillPath": "plugins/paid-ads/skills/ads-audit/SKILL.md",
-      "source": "AgriciDaniel/claude-ads",
-      "sourceType": "github"
-    },
-    "ads-competitor": {
-      "commit": "c2b4bd3f2194a4d8de8b9f015d9806b0cb71f9e8",
-      "computedHash": "78de3f7c5c9ad66bb11f7bdc8c334aed1793418e69f0552e0b9f04f945461cc6",
-      "skillPath": "plugins/paid-ads/skills/ads-competitor/SKILL.md",
-      "source": "AgriciDaniel/claude-ads",
-      "sourceType": "github"
-    },
     "beautiful-prose": {
       "commit": "06bf38866c66f1c4f814ae94af336415f2e2f550",
       "computedHash": "45320a88ed5432798277084f54dc9862a0e6211357dcfd5a283a10e38443f2c9",
