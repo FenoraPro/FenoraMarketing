@@ -33,4 +33,4 @@ No exclamation marks, no emoji in main copy, no em dashes, no "not X but Y" reve
 - Never explains the trade to trade people.
 - Never uses a three-item list as decoration.
 - Never claims a feature that is in development is live.
-- Never repeats the headline in the caption's first line.
+- Never repeats the image headline in a comedy caption's first line. Product posts may open with the headline.

@@ -57,7 +57,7 @@ SCREEN`). The headline is the trade proverb with one word changed.
 
 **Alt text**
 
-> A deep green Fenora poster with large cream and yellow type reading Measure twice. Type once. Below, a photograph of a hand-drawn window elevation on a workbench sits beside a real Fenora quote screen showing four windows, materials and prices. Footer: Start free at fenora.pro.
+> A deep green Fenora poster with large cream and yellow type reading Measure twice. Type once. Below, a photograph of a hand-drawn window elevation on a workbench sits beside a real Fenora quote screen showing window drawings, materials and prices. Footer: Start free at fenora.pro.
 
 ## Skills used, and what each one did
 
@@ -71,9 +71,9 @@ SCREEN`). The headline is the trade proverb with one word changed.
 | `voice-builder` | Wrote `about-me.md` and `voice.md` in the repo root from the style guide and the earlier campaigns, so the post-writer has the voice files it requires. |
 | `post-writer` | Drafted the post in the voice files. Where its LinkedIn defaults differ from Fenora (length, hashtags), `content/style.md` wins. |
 | `humanizer` | Checked the draft for AI tells: no not-X-but-Y reveals, no forced triples, no staged closers, no stock words, no em dashes. |
-| `copy-editing` | Ran the seven sweeps and the checklist: clarity, voice, "so what", proof, specificity, zero risk. Cut "usually" and "the fitting sheet" list filler. |
+| `copy-editing` | Ran the seven sweeps and the checklist: clarity, voice, "so what", proof, specificity, zero risk. |
 | `beautiful-prose` | Applied the prose contract to the supporting line: no em dashes, no reversals, no filler, concrete nouns, strong verbs. |
-| `graphic-designer` | Built the poster around the post: a 5-word headline, one proof image, one real product screen, legible at 360 px feed width. Inspected at full size and at 360 px. |
+| `graphic-designer` | Built the poster around the post: a four-word headline, one proof image, one real product screen, legible at 360 px feed width. Inspected at full size and at 360 px. |
 | `brand-guidelines` | Used for structure only (contrast, hierarchy, spacing). Fenora's palette and fonts from `content/style.md` win over Anthropic's colours and fonts. |
 | `content-research-writer` | Checked the proverb ("measure twice, cut once": Wiktionary; Oxford Dictionary of Proverbs) and scanned competitor wording. The phrase "Measure twice. Type once." is not used by the window software competitors checked. |
 | `marketing-ideas` | Distribution notes below: what to do after publishing so the post has a chance to travel. |
