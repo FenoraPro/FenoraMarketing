@@ -19,6 +19,9 @@ invented.
 - **Type:** SaaS (web platform).
 - **Pricing:** core platform £95 a month, £15 per extra seat, Planning Job
   Search £25. Excluding VAT.
+- **Free trial:** 60 days, the whole platform, no card needed, up to five
+  quotes a month. After 60 days the core platform is £95 a month excluding
+  VAT. The survey app, mobile field app and one surveyor seat are included.
 - **Never say:** that Fenora makes windows. Fenora is software for the
   businesses that do.
 

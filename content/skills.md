@@ -130,18 +130,15 @@ npx skills update                       # update all installed skills
 ## What is installed in the account list
 
 The "In account" column of the table below is the record of the Skills list
-in the account. As of 17 Dec 2026 every skill in the table is in the account
-except three: `beautiful-prose`, `copy-editing` and `brand-guidelines`. The
+in the account. As of 17 Dec 2026 every skill in the table is in the account,
+including `beautiful-prose`, `copy-editing` and `brand-guidelines`. The
 account skills that were there before this install (`impeccable`,
 `copywriting`, `frontend-design`, `claude-seo` and others) stay there.
 
-The account allows 5 skill changes per agent run. The last three skills need
-one more run. That run can also update two older entries: re-save
-`linkedin-marketing` with a draft-only description, and point `ads-audit` at
-`.agents/claude-ads/` (Python 3.11+, no extra packages).
-
-The account `ads-audit` entry reads `.agents/skills/ads-audit/SKILL.md`. That
-file is a pointer to the full skill in `.agents/claude-ads/`.
+Two entries were tidied in the last run: `linkedin-marketing` now says drafts
+only, and `ads-audit` points at `.agents/claude-ads/` (Python 3.11+, no extra
+packages). The account `ads-audit` entry reads `.agents/skills/ads-audit/SKILL.md`,
+which is a pointer to the full skill in `.agents/claude-ads/`.
 
 ## Order for a Fenora content job
 
@@ -159,7 +156,7 @@ file is a pointer to the full skill in `.agents/claude-ads/`.
 | Brief name | What it is | In repo | In account |
 | --- | --- | --- | --- |
 | `product-marketing-context` | `coreyhaines31/marketingskills@product-marketing` (the skill was renamed) | yes | yes |
-| `brand-guidelines` | `anthropics/skills@brand-guidelines` | yes | no; see Warnings to know |
+| `brand-guidelines` | `anthropics/skills@brand-guidelines` | yes | yes; structure only, see Warnings to know |
 | Charlie Hills Social Media Skills | `charlie947/social-media-skills` (17 skills) | 4 of 17 | yes (all 4) |
 | LinkedIn Skills | `sergebulaev/linkedin-skills` (12 skills) | `linkedin-marketing` | yes |
 | `content-strategy` | `coreyhaines31/marketingskills@content-strategy` | yes | yes |
@@ -172,8 +169,8 @@ file is a pointer to the full skill in `.agents/claude-ads/`.
 | Competitive Ads Extractor | `AgriciDaniel/claude-ads@ads-competitor` | yes, in `.agents/claude-ads/` | yes |
 | Claude Ads Audit | `AgriciDaniel/claude-ads@ads-audit` | yes, in `.agents/claude-ads/` | yes |
 | Humanizer | `blader/humanizer@humanizer` | yes | yes |
-| `beautiful-prose` | `shadowpr0/beautiful_prose@beautiful-prose` | yes | no |
-| `copy-editing` | `coreyhaines31/marketingskills@copy-editing` | yes | no |
+| `beautiful-prose` | `shadowpr0/beautiful_prose@beautiful-prose` | yes | yes |
+| `copy-editing` | `coreyhaines31/marketingskills@copy-editing` | yes | yes |
 | Impeccable | `npx impeccable install --project --yes --no-hooks` | yes (`.claude` and `.github`) | yes (already there) |
 
 Email Marketing Skill is the same thing as Email Marketing Bible. Unslop is not
