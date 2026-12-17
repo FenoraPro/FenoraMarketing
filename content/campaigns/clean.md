@@ -19,7 +19,7 @@ screens.
   platforms. Nothing is scheduled and nothing is published.
 - **Images:** `public/campaigns/clean/<slug>.jpg` — served at
   `https://fenoramarketing.vercel.app/campaigns/clean/<slug>.jpg`.
-- **Spec for every poster:** 1080 × 1350 px, 4:5 JPEG, 94 to 233 KB.
+- **Spec for every poster:** 1080 × 1350 px, 4:5 JPEG, 94 to 231 KB.
 
 ## The direction
 
@@ -89,25 +89,7 @@ campaign:
 Copy, alt text and the `clean/<slug>.jpg` path for each post are in
 `content/campaigns/clean.json`.
 
-### What each post does
-
-- **N01** states what Fenora is for, in one line, over the trade at work.
-- **N02** the offer: 60 days free, the whole platform, up to five quotes a
-  month, then £95 a month excluding VAT.
-- **N03** the one-record story, shown with the CRM pipeline.
-- **N04** the price with what is included, so the £95 is never quoted bare.
-- **N05** leads with the job-search benefit and states the add-on price plainly.
-- **N06** shows the drawing the configurator produces.
-- **N07** the core workflow promise: configure once, everything else follows.
-- **N08** the survey truth: flag the variation before the quote is revised.
-- **N09** plain-English reports, shown with real example questions.
-- **N10** margin by supplier and profit by supplier.
-- **N11** what Fenora AI does today, with the approval boundary stated.
-- **N12** accepted quote to production timeline.
-- **N13** invoices and scheduled payments in one calendar.
-- **N14** closes on the businesses Fenora is built for.
-
-## Image library: names and emails removed
+## Image library: names, emails and addresses removed
 
 The 25 PNG screenshots uploaded on 17 December were reviewed; 24 remain in
 `assets/image-library/` after one deletion. Each was read at full size and
@@ -117,13 +99,14 @@ address was replaced with a fictional one of the same length and style. The
 
 | File | What changed | How |
 | --- | --- | --- |
-| `Screenshot 2026-12-17 164411.png` | Mail inbox: name, email addresses, preview text | `Harper Leamson` to `Harlow Jameson`; `helloplanningindex@gmail.com` to `hello@planningindex.co.uk`; `Noel` to `Clark`, `Inessa` to `SEO PowerSuite`; raw `&#39;` entities in previews cleaned |
-| `Screenshot 2026-12-17 164439.png` | Lead record: name, email, phone, company, notes | `Emanuele Falsanisi` to `Daniel Farrow`; fictional email, phone, company, notes |
-| `Screenshot 2026-12-17 164516.png` | CRM pipeline: 18 contact names, company | Fictional names; `Re-Gen` to `Trellis Joinery` |
-| `Screenshot 2026-12-17 164528.png` | Production timeline: 8 jobs, customers, references | Address-style job names (Maple Court 1-8, Beech House 181, Cedar House 75, Birch House 12, Elm Court 4, Oak Court 9, Ash Close 6, Alder House 10A); `Karol`, `Bartek`, `Tomek` to Alder, Birch, Cedar; `David Moffitt` to David Marlow; `Alex Ottaway` to Alex Thornton; `Stuart Marshall` to Stuart Mason |
-| `Screenshot 2026-12-17 164538.png` | Payment calendar: entry titles and references | Fictional names and job references |
-| `Screenshot 2026-12-17 164831.png` | Dashboard title | `Your title` to `In production - Overview` |
-| `Screenshot 2026-12-17 164954.png` | Fenora AI screen: title and sidebar | Title `Your title` to `Prepare a quotation`; sidebar email and name replaced |
+| `Screenshot 2026-12-17 164411.png` | Mail inbox: account email, sender, preview text | `helloplanningindex@gmail.com` to `hello@planningindex.co.uk`; `Inessa, SEO PowerSuite` to `SEO PowerSuite`; `Noel` to `Mr Clark` and `Alex` in four preview lines; raw `&#39;` entities replaced with an apostrophe in two VapidKeys previews |
+| `Screenshot 2026-12-17 164439.png` | Lead page: name and email | `Harper Leamson` to `Harlow Jameson` (header and lead name); `draft-pending@windows.local` to `hello@harlowjameson.co.uk`. Phone and company were empty and stayed empty |
+| `Screenshot 2026-12-17 164516.png` | CRM pipeline: 18 contact and company names | 18 fictional names (Alex Hartman, Martin Hale, BEN MERCER, James Mallory, Daniel Marsh, Simon Dawson, Claire Sutton, Brian Lowe, Jack Bennett, Ana Cole, Sam Whittaker, Peter Walsh, Steven Ellis, Ian Watson, Adam Keller, Sarah Mitchell, Trellis Joinery, Ray Foster) |
+| `Screenshot 2026-12-17 164528.png` | Production timeline: 11 names, 6 reference and status lines, suppliers | `Emanuele Falsanisi` to `Daniel Farrow`; `slawek test` to `sample test`; Re-Gen jobs to Maple Court 1-8, Beech House 181, Cedar House 75, Birch House 12, Elm Court 4, Oak Court 9; `David Moffitt` to David Marlow; `Alex Ottaway` to Alex Thornton; `Stuart Marshall` to Stuart Mason; `Karol`, `Bartek`, `Tomek` to Alder, Birch, Cedar; reference and status lines updated to match |
+| `Screenshot 2026-12-17 164538.png` | Payment calendar: 11 entry titles | The same fictional names and jobs as the timeline, plus Alder House 10A and Ash Close 6; `Alex Ottaway` to Alex Thornton in two entries |
+| `Screenshot 2026-12-17 164807.png` | Look for jobs: 6 planning references, 6 addresses | Fictional references (26/01784/HOUSE, 26/01183/LBC, EPF/1628/26, 26/1836/FUL, P/LBC/2026/04612) and fictional addresses (18 Ashgrove Road, 11 Elm Court, 14 Birchwood Road, Cedar House Mill Lane, Alder Farm Cottage, 9 Oak Close); councils, dates, descriptions and the map unchanged |
+| `Screenshot 2026-12-17 164831.png` | Margin dashboard: title and supplier names | `In production - Karol` to `In production - Overview`; `Karol`, `Bartek`, `Tomek` in the chart and the table to Alder, Birch, Cedar |
+| `Screenshot 2026-12-17 164954.png` | Fenora AI sidebar | Conversation title `Prepare a quotation for oline qu…` to `Prepare a quotation` |
 | `Screenshot 2026-12-17 164914.png` | Large Mail inbox | Deleted (not edited): too much personal data in one frame (phone numbers, addresses, a Vercel code), and a duplicate of 164411 at a larger size |
 
 - `Screenshot 2026-12-17 164206.png` (kitchen) was **not used**: it shows
@@ -139,7 +122,7 @@ address was replaced with a fictional one of the same length and style. The
 | Rule | Limit | Result |
 | --- | --- | --- |
 | Posts | 14, replacing the 7 scheduled and 7 published | 14 drafts created, both platforms |
-| Image | 1080 × 1350, 4:5 JPEG, under 1 MB | all 14 pass, 94 to 233 KB |
+| Image | 1080 × 1350, 4:5 JPEG, under 1 MB | all 14 pass, 94 to 231 KB |
 | Fonts | Archivo only | weights 400, 500, 600, 700, 800, 900 files registered; no other family |
 | Wordmark | Fenora mark + FENORA | every poster, top left |
 | Index and footer | NN / 14, fenora.pro, 60 DAYS FREE · NO CARD | every poster |

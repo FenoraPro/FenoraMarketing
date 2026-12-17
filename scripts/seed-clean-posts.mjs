@@ -83,7 +83,6 @@ function validate() {
       BANNED.forEach((rule) => {
         if (rule.test(copy)) errors.push(`${tag}: ${field} copy matches banned rule ${rule}.`);
       });
-      if (field === "alt") continue;
       const tags = copy.match(/#[A-Za-z0-9_]+/g) || [];
       if (tags.some((t) => t !== t.toLowerCase())) {
         errors.push(`${tag}: ${field} hashtags must be lowercase.`);
@@ -187,7 +186,6 @@ async function main() {
   );
 
   const byName = new Map((state.posts || []).map((post) => [post.name, post]));
-  const saved = {};
   // Create in reverse so N01 is the newest and sits at the top of the desk.
   for (const post of [...posts].reverse()) {
     const payload = {
@@ -207,7 +205,6 @@ async function main() {
     } else {
       console.log(`= kept   ${post.key}  ${row.id}  status=${row.status} (not touched)`);
     }
-    saved[post.key] = row;
     byName.set(post.name, row);
   }
 
@@ -217,12 +214,12 @@ async function main() {
   for (const row of mine) counts[row.status] = (counts[row.status] || 0) + 1;
   console.log(`\nClean campaign posts in the desk: ${mine.length}`, JSON.stringify(counts));
   const wrong = mine.filter((row) => row.status !== "draft");
-  if (mine.length !== posts.length || wrong.length) {
+  const topOk = posts.every((post, i) => finalState.posts[i]?.name === post.name);
+  if (mine.length !== posts.length || wrong.length || !topOk) {
     console.error("Unexpected final state. Non-draft rows:", wrong.map((r) => `${r.name} (${r.status})`));
     process.exitCode = 6;
   }
-  const top = finalState.posts.slice(0, 14).map((p) => p.name);
-  console.log("Top of the desk:", top[0], "…", top[top.length - 1]);
+  console.log(`Top of the desk: ${finalState.posts[0].name} … ${finalState.posts[posts.length - 1].name}`);
 }
 
 main().catch((error) => {
