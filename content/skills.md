@@ -111,8 +111,17 @@ npx skills update                       # update all installed skills
 
 ## What is installed in the account list
 
-Saved on 17 Dec 2026: `product-marketing`, `content-strategy`,
-`graphic-designer` (a test copy). Saved earlier: `impeccable`, `copywriting`.
+In the account list as of 17 Dec 2026:
+
+- Earlier: `impeccable`, `copywriting`.
+- Run 1: `product-marketing`, `content-strategy`.
+- Run 2: `graphic-designer` (clean copy), `post-writer`, `content-matrix`,
+  `voice-builder`.
+
+Still to add, 13 skills: `linkedin-marketing`, `content-research-writer`,
+`email-marketing-bible`, `ads`, `ads-audit`, `ads-competitor`, `launch`,
+`marketing-ideas`, `marketing-psychology`, `humanizer`, `beautiful-prose`,
+`copy-editing`, `brand-guidelines`.
 
 The account allows 5 skill changes per agent run. The rest go in over the
 next few runs, five at a time.
