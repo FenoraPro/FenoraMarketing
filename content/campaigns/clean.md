@@ -15,8 +15,10 @@ screens.
   `A1 · The Renovation — A new Fenora`. The publish API cannot unpublish or
   edit a live post; those must be removed or archived in Meta Business Suite by
   hand if wanted. The new posts below supersede them.
-- **Status of the new campaign:** all 14 are drafts in the desk, for both
-  platforms. Nothing is scheduled and nothing is published.
+- **Status of the new campaign:** all 14 are scheduled in the desk for both
+  platforms, three UK slots a day from Friday 18 December to Tuesday
+  22 December 2026. Nothing is published yet. The first post, N01, is due at
+  12:30 GMT on 18 December.
 - **Images:** `public/campaigns/clean/<slug>.jpg` — served at
   `https://fenoramarketing.vercel.app/campaigns/clean/<slug>.jpg`.
 - **Gallery:** all 14 posters are shown on one page at
@@ -135,19 +137,45 @@ address was replaced with a fictional one of the same length and style. The
 | Facebook | 0 to 2 lowercase hashtags, link allowed | 2 hashtags, one link |
 | Alt text | describes the image | 299 to 371 characters each |
 | Claims | published facts only | see copy rules above |
-| Scheduled or published by this work | none | `scripts/seed-clean-posts.mjs` only creates or updates drafts |
+| Published by this work | none | all 14 are scheduled; the desk publishes them when due |
 
 `scripts/seed-clean-posts.mjs` runs the copy checks, fetches all 14 live image
 URLs to check HTTP 200, image/jpeg and file size, creates or updates the drafts
 (never publishes, never schedules), and reads the desk back. Run it with
 `node scripts/seed-clean-posts.mjs --check` to validate without writing.
 
-## To take this live
+## Schedule
 
-The 14 drafts are waiting in the desk. Publishing or scheduling is a separate
-decision: say which posts and when, or press Publish on the ones you want.
-A sensible order is N01, N02, N03, N06, N09, N12, N14 as the first week, then
-the rest across the following two weeks, one a day at 08:00 or 12:30 UK time.
+All 14 posts are scheduled in the desk for both Facebook and Instagram. They
+use the three daily slots the desk already runs: 08:00, 12:30 and 17:30 UK
+time (GMT in December). The 08:00 slot on 18 December had passed when the
+schedule was set, so 18 December has two posts and the next four days have
+three each. Posts go out in campaign order, N01 to N14.
+
+| # | Post | Date | UK time | UTC |
+| --- | --- | --- | --- | --- |
+| 01 | N01 · Built around the work. | Fri 18 Dec 2026 | 12:30 | 12:30Z |
+| 02 | N02 · Free for 60 days. | Fri 18 Dec 2026 | 17:30 | 17:30Z |
+| 03 | N03 · One record. Every stage. | Sat 19 Dec 2026 | 08:00 | 08:00Z |
+| 04 | N04 · £95 a month. | Sat 19 Dec 2026 | 12:30 | 12:30Z |
+| 05 | N05 · Find the next job. | Sat 19 Dec 2026 | 17:30 | 17:30Z |
+| 06 | N06 · Drawn to the millimetre. | Sun 20 Dec 2026 | 08:00 | 08:00Z |
+| 07 | N07 · Measure twice. Type once. | Sun 20 Dec 2026 | 12:30 | 12:30Z |
+| 08 | N08 · One survey. Every variation. | Sun 20 Dec 2026 | 17:30 | 17:30Z |
+| 09 | N09 · Reports in plain English. | Mon 21 Dec 2026 | 08:00 | 08:00Z |
+| 10 | N10 · Know your margin. | Mon 21 Dec 2026 | 12:30 | 12:30Z |
+| 11 | N11 · Fenora AI. | Mon 21 Dec 2026 | 17:30 | 17:30Z |
+| 12 | N12 · Signed once. Built the same. | Tue 22 Dec 2026 | 08:00 | 08:00Z |
+| 13 | N13 · Every invoice. Every payment. | Tue 22 Dec 2026 | 12:30 | 12:30Z |
+| 14 | N14 · Made to measure. | Tue 22 Dec 2026 | 17:30 | 17:30Z |
+
+The desk publishes a due post when `POST /api/cron` runs: Vercel Schedules
+call it every 15 minutes and at the named daily slots, and the GitHub Actions
+workflow calls it every 5 minutes as a backup. Vercel can start a run up to
+15 minutes late on the Hobby plan, so a post can go out a few minutes after
+its slot. Each post goes to Facebook and Instagram together. To change a
+time, edit the post in the desk; to stop a post, clear its schedule so it
+returns to draft.
 
 ## Files
 
