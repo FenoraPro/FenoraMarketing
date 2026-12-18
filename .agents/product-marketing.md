@@ -104,12 +104,17 @@ invented.
 - Images: 1080 x 1350 px 4:5 JPEG, under 1 MB.
 - Retired: Anton, Instrument Serif Italic, Instrument Sans, JetBrains Mono,
   and The Break Room masthead (series paused 17 December 2026).
+- **Christmas special (18 December 2026):** X01 to X09 keep the clean grammar
+  with falling snow, hanging baubles, snow banks and trade jokes. Scheduled
+  for 23 to 25 December at 08:00, 17:30 and 21:00 UK time. Full system in
+  `content/campaigns/christmas.md`.
 
 ## 12. Goals and content pillars
 
 - **Primary goal right now:** sign-ups for the 60-day free trial from UK window
-  and door businesses, through the clean campaign (N01 to N14, drafts in the
-  desk). The Break Room comedy series is paused.
+  and door businesses, through the clean campaign (N01 to N14, scheduled 18 to
+  22 December) and the Christmas special (X01 to X09, scheduled 23 to 25
+  December). The Break Room comedy series is paused.
 - **Pillars:** the job workflow (enquiry, quote, survey, production, fitting,
   delivery, margin); the offer and pricing; product screens shown plainly;
   product changes with a date and what they mean.
@@ -119,3 +124,5 @@ invented.
 - 1.0 (17 Dec 2026): first draft from the repository.
 - 1.1 (17 Dec 2026): new brand look (Archivo, Fenora logo, clean minimal
   posters), Break Room paused, goal set to trial sign-ups.
+- 1.2 (18 Dec 2026): clean campaign N01 to N14 scheduled 18 to 22 December;
+  Christmas special X01 to X09 added and scheduled 23 to 25 December.

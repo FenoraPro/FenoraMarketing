@@ -21,9 +21,10 @@ screens.
   12:30 GMT on 18 December.
 - **Images:** `public/campaigns/clean/<slug>.jpg` — served at
   `https://fenoramarketing.vercel.app/campaigns/clean/<slug>.jpg`.
-- **Gallery:** all 14 posters are shown on one page at
-  `https://fenoramarketing.vercel.app/campaigns/clean/` (short link
-  `https://fenoramarketing.vercel.app/posters`), and in the desk under the
+- **Gallery:** the clean campaign and the Christmas special are shown on one
+  page at `https://fenoramarketing.vercel.app/campaigns/clean/` (short links
+  `https://fenoramarketing.vercel.app/posters` and
+  `https://fenoramarketing.vercel.app/christmas`), and in the desk under the
   **Posters** tab. Every post row in the desk also shows its poster thumbnail.
 - **Spec for every poster:** 1080 × 1350 px, 4:5 JPEG, 94 to 231 KB.
 

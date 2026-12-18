@@ -29,8 +29,9 @@ Pick one, and nothing else:
 2. Answer a question a trade owner already asks.
 3. Show a real screen or drawing with a short explanation.
 4. Announce a change with a date and what it means.
-5. Make people laugh, reply and follow: The Break Room comedy series only
-   (rules below).
+5. Make people laugh, reply and follow: a comedy post. The Break Room is
+   paused; the Christmas special (X01 to X09) is the current seasonal
+   example. Keep the joke on the work, never on a person.
 
 ## Shape
 
@@ -106,6 +107,11 @@ Campaign posters follow the clean poster system set on 17 December 2026 (see
   more than two lines, and one real photograph or real product screen in a
   white card. No badges, no starbursts, no fake UI, no AI-generated imagery.
 - Alt text describes the poster, the screen and the footer.
+
+Christmas special (X01 to X09, December 2026) keeps the same grammar with
+seasonal additions: falling snow, hanging baubles, snow banks and jokes for
+the trade. The footer stays `fenora.pro` / `60 DAYS FREE · NO CARD`. See
+`content/campaigns/christmas.md`.
 
 ## Examples
 
