@@ -22,6 +22,9 @@ const TYPES = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".ttf": "font/ttf",
   ".ico": "image/x-icon",
 };
 
@@ -74,7 +77,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+  let name =
+    url.pathname === "/" ? "index.html" : url.pathname.slice(1).replace(/^\/+/, "");
+  if (name === "posters" || name === "posters/") {
+    name = "campaigns/clean/index.html";
+  } else if (name === "" || name.endsWith("/")) {
+    name += "index.html";
+  }
   const file = path.join(publicDir, name);
 
   if (!file.startsWith(publicDir)) {

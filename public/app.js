@@ -129,6 +129,7 @@ function show(signedIn) {
 function switchView(next) {
   view = next;
   $("posts-view").hidden = next !== "posts";
+  $("posters-view").hidden = next !== "posters";
   $("accounts-view").hidden = next !== "accounts";
   for (const button of $("nav").querySelectorAll("button")) {
     button.classList.toggle("active", button.dataset.view === next);
@@ -143,6 +144,7 @@ async function load() {
 
 function render() {
   renderPosts();
+  renderPosters();
   renderAccounts();
 }
 
@@ -171,6 +173,17 @@ function platformText(post) {
   if (post.facebook) names.push("Facebook");
   if (post.instagram) names.push("Instagram");
   return names.join(" · ");
+}
+
+function imageSrc(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url, location.origin);
+    if (parsed.origin === location.origin) return parsed.pathname;
+  } catch {
+    // Not a valid URL: use it as it is.
+  }
+  return url;
 }
 
 function platformName(key) {
@@ -333,12 +346,72 @@ function renderPosts() {
 
     list.append(
       node("li", { class: "post" }, [
-        top,
-        node("div", { class: "meta", text: dateText(post) }),
-        post.results?.length ? results : null,
-        details,
+        node("div", { class: "post-main" }, [
+          post.image ? posterThumb(post) : null,
+          node("div", { class: "post-body" }, [
+            top,
+            node("div", { class: "meta", text: dateText(post) }),
+            post.results?.length ? results : null,
+            details,
+          ]),
+        ]),
       ]),
     );
+  }
+}
+
+function posterThumb(post) {
+  const thumb = node("img", {
+    class: "post-thumb",
+    src: imageSrc(post.image),
+    alt: "",
+    loading: "lazy",
+    width: "64",
+    height: "80",
+  });
+  thumb.addEventListener("error", () => thumb.remove());
+  return thumb;
+}
+
+function renderPosters() {
+  const grid = $("poster-grid");
+  grid.replaceChildren();
+  const posters = state.posts
+    .filter((post) => post.image && /\/campaigns\/clean\//.test(post.image))
+    .sort((left, right) => String(left.name).localeCompare(String(right.name)));
+
+  $("posters-empty").hidden = posters.length > 0;
+  $("posters-note").hidden = posters.length === 0;
+
+  for (const post of posters) {
+    const src = imageSrc(post.image);
+    const tile = node(
+      "a",
+      {
+        class: "poster-tile",
+        href: src,
+        target: "_blank",
+        rel: "noopener",
+      },
+      [
+        node("img", {
+          src,
+          alt: post.alt || post.name || "",
+          loading: "lazy",
+          decoding: "async",
+          width: "1080",
+          height: "1350",
+        }),
+        node("span", { class: "poster-cap" }, [
+          node("span", { class: "poster-name", text: post.name }),
+          node("span", {
+            class: `status ${post.status}`,
+            text: statusText(post.status),
+          }),
+        ]),
+      ],
+    );
+    grid.append(node("li", {}, [tile]));
   }
 }
 

@@ -5,7 +5,8 @@ and the **Instagram business account**.
 
 No X. No cost per post. Facebook and Instagram publishing is free.
 
-- The screen has two pages: **Posts** and **Accounts**.
+- The screen has three pages: **Posts**, **Posters** and **Accounts**. Every post shows a thumbnail, and **Posters** shows every image in the clean campaign in a grid.
+- The 14 clean posters also have a public gallery at `/campaigns/clean/` (short link `/posters`).
 - The agent API lets Freebuff create drafts and publish them without you
   touching the site.
 - Tokens are stored in Redis. They never reach the browser.
@@ -23,7 +24,7 @@ src/auth.js          signed cookies and signed OAuth state
 src/store.js         Redis REST store, file store for local use
 src/state.js         state shape
 src/vercel.js        adapter from Vercel's web Request/Response to the app
-public/              the two-page screen, plain HTML, CSS and JS
+public/              the desk screen and the poster gallery, plain HTML, CSS and JS
 content/style.md     the Fenora voice guide for posts
 content/skills.md    the marketing and design skills, and how to start them
 .agents/skills/      the 20 marketing skills (SKILL.md plus references)

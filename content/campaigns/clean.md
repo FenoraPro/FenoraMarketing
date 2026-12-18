@@ -19,6 +19,10 @@ screens.
   platforms. Nothing is scheduled and nothing is published.
 - **Images:** `public/campaigns/clean/<slug>.jpg` — served at
   `https://fenoramarketing.vercel.app/campaigns/clean/<slug>.jpg`.
+- **Gallery:** all 14 posters are shown on one page at
+  `https://fenoramarketing.vercel.app/campaigns/clean/` (short link
+  `https://fenoramarketing.vercel.app/posters`), and in the desk under the
+  **Posters** tab. Every post row in the desk also shows its poster thumbnail.
 - **Spec for every poster:** 1080 × 1350 px, 4:5 JPEG, 94 to 231 KB.
 
 ## The direction
@@ -148,6 +152,7 @@ the rest across the following two weeks, one a day at 08:00 or 12:30 UK time.
 ## Files
 
 - `public/campaigns/clean/*.jpg` — the 14 posters.
+- `public/campaigns/clean/index.html`, `gallery.css`, `fonts/` and `logo-*.png` — the public poster gallery.
 - `content/campaigns/clean.json` — post name, image, alt text, Facebook and
   Instagram copy for each poster.
 - `content/campaigns/clean.md` — this book.

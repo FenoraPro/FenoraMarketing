@@ -187,6 +187,86 @@ textarea {
   padding: 0.9rem 1rem;
 }
 
+.post-main {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.post-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-thumb {
+  flex: none;
+  display: block;
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.button-link {
+  display: inline-block;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  padding: 0.55rem 0.95rem;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.poster-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.poster-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.poster-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(20, 35, 27, 0.1);
+}
+
+.poster-tile:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.poster-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.poster-name {
+  font-weight: 600;
+}
+
 .post-top {
   display: flex;
   align-items: center;
@@ -307,6 +387,13 @@ textarea {
   }
   .post-top {
     flex-wrap: wrap;
+  }
+  .post-thumb {
+    width: 52px;
+    height: 65px;
+  }
+  .poster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
   .spacer {
     margin-left: 0;
