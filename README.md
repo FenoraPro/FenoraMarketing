@@ -6,7 +6,7 @@ and the **Instagram business account**.
 No X. No cost per post. Facebook and Instagram publishing is free.
 
 - The screen has three pages: **Posts**, **Posters** and **Accounts**. Every post shows a thumbnail, and **Posters** shows every image in the clean campaign and the Christmas special in a grid.
-- The 23 posters also have a public gallery at `/campaigns/clean/` (short links `/posters` and `/christmas`).
+- The 23 posters have a public gallery at `/campaigns/clean/` (short link `/posters`). The 9 Christmas posters also have their own page at `/campaigns/christmas/` (short link `/christmas`).
 - The agent API lets Freebuff create drafts and publish them without you
   touching the site.
 - Tokens are stored in Redis. They never reach the browser.

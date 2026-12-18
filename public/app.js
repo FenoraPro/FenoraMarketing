@@ -377,7 +377,7 @@ function renderPosters() {
   const grid = $("poster-grid");
   grid.replaceChildren();
   const posters = state.posts
-    .filter((post) => post.image && /\/campaigns\/(clean|christmas)\//.test(post.image))
+    .filter((post) => post.image && /\/campaigns\/[a-z0-9-]+\//.test(post.image))
     .sort((left, right) => String(left.name).localeCompare(String(right.name)));
 
   $("posters-empty").hidden = posters.length > 0;

@@ -110,8 +110,9 @@ Campaign posters follow the clean poster system set on 17 December 2026 (see
 
 Christmas special (X01 to X09, December 2026) keeps the same grammar with
 seasonal additions: falling snow, hanging baubles, snow banks and jokes for
-the trade. The footer stays `fenora.pro` / `60 DAYS FREE · NO CARD`. See
-`content/campaigns/christmas.md`.
+the trade. The footer stays `fenora.pro` / `60 DAYS FREE · NO CARD`. Unlike
+The Break Room, a seasonal special may pair a joke with a quiet trial call to
+action and a link. See `content/campaigns/christmas.md`.
 
 ## Examples
 

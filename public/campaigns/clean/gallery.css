@@ -134,6 +134,14 @@ h1 {
   text-transform: uppercase;
 }
 
+.section-head a.tag {
+  text-decoration: none;
+}
+
+.section-head a.tag:hover {
+  color: var(--cream);
+}
+
 .grid {
   list-style: none;
   margin: 0 0 56px;

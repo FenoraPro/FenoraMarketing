@@ -12,10 +12,10 @@
     { "source": "/posters/", "destination": "/campaigns/clean/index.html" },
     { "source": "/campaigns/clean", "destination": "/campaigns/clean/index.html" },
     { "source": "/campaigns/clean/", "destination": "/campaigns/clean/index.html" },
-    { "source": "/christmas", "destination": "/campaigns/clean/index.html" },
-    { "source": "/christmas/", "destination": "/campaigns/clean/index.html" },
-    { "source": "/campaigns/christmas", "destination": "/campaigns/clean/index.html" },
-    { "source": "/campaigns/christmas/", "destination": "/campaigns/clean/index.html" },
+    { "source": "/christmas", "destination": "/campaigns/christmas/index.html" },
+    { "source": "/christmas/", "destination": "/campaigns/christmas/index.html" },
+    { "source": "/campaigns/christmas", "destination": "/campaigns/christmas/index.html" },
+    { "source": "/campaigns/christmas/", "destination": "/campaigns/christmas/index.html" },
     { "source": "/api/:path*", "destination": "/api/index" }
   ],
   "schedules": {

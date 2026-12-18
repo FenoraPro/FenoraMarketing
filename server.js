@@ -79,8 +79,10 @@ const server = http.createServer(async (req, res) => {
 
   let name =
     url.pathname === "/" ? "index.html" : url.pathname.slice(1).replace(/^\/+/, "");
-  if (["posters", "posters/", "christmas", "christmas/", "campaigns/christmas", "campaigns/christmas/"].includes(name)) {
+  if (name === "posters" || name === "posters/") {
     name = "campaigns/clean/index.html";
+  } else if (["christmas", "christmas/", "campaigns/christmas", "campaigns/christmas/"].includes(name)) {
+    name = "campaigns/christmas/index.html";
   } else if (name === "" || name.endsWith("/")) {
     name += "index.html";
   }

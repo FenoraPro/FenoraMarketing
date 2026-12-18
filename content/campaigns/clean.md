@@ -22,10 +22,12 @@ screens.
 - **Images:** `public/campaigns/clean/<slug>.jpg` — served at
   `https://fenoramarketing.vercel.app/campaigns/clean/<slug>.jpg`.
 - **Gallery:** the clean campaign and the Christmas special are shown on one
-  page at `https://fenoramarketing.vercel.app/campaigns/clean/` (short links
-  `https://fenoramarketing.vercel.app/posters` and
-  `https://fenoramarketing.vercel.app/christmas`), and in the desk under the
-  **Posters** tab. Every post row in the desk also shows its poster thumbnail.
+  page at `https://fenoramarketing.vercel.app/campaigns/clean/` (short link
+  `https://fenoramarketing.vercel.app/posters`). The Christmas special also has
+  its own page at `https://fenoramarketing.vercel.app/campaigns/christmas/`
+  (short link `https://fenoramarketing.vercel.app/christmas`). Both are in the
+  desk under the **Posters** tab. Every post row in the desk also shows its
+  poster thumbnail.
 - **Spec for every poster:** 1080 × 1350 px, 4:5 JPEG, 94 to 231 KB.
 
 ## The direction
@@ -185,7 +187,9 @@ returns to draft.
 - `content/campaigns/clean.json` — post name, image, alt text, Facebook and
   Instagram copy for each poster.
 - `content/campaigns/clean.md` — this book.
-- `scripts/seed-clean-posts.mjs` — validates and creates or updates the drafts.
+- `scripts/seed-clean-posts.mjs` — validates and creates or updates the drafts
+  (shared logic in `scripts/lib/campaign-seed.mjs`).
+- `scripts/build-gallery.mjs` — builds the public gallery pages.
 - `assets/image-library/` — the anonymised screenshots and `index.md`.
 - `.data/clean-work/` — render scripts, fonts and 360 px previews (local,
   untracked).
