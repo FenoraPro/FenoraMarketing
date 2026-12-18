@@ -10,6 +10,8 @@
     { "source": "/", "destination": "/index.html" },
     { "source": "/posters", "destination": "/campaigns/clean/index.html" },
     { "source": "/posters/", "destination": "/campaigns/clean/index.html" },
+    { "source": "/campaigns/clean", "destination": "/campaigns/clean/index.html" },
+    { "source": "/campaigns/clean/", "destination": "/campaigns/clean/index.html" },
     { "source": "/api/:path*", "destination": "/api/index" }
   ],
   "schedules": {
