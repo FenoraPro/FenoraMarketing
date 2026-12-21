@@ -69,6 +69,27 @@ test("a non-JPEG link gives a warning for Instagram", () => {
   assert.match(postWarnings(post).join(" "), /JPEG only/);
 });
 
+test("a video URL is allowed for Instagram and gives no JPEG warning", () => {
+  const post = buildPost({
+    instagram: "Caption",
+    image: "https://cdn.test/ad.mp4",
+  });
+  assert.deepEqual(post.platforms, ["instagram"]);
+  assert.deepEqual(postWarnings(post), []);
+});
+
+test("a video post cannot include Facebook text", () => {
+  assert.throws(
+    () =>
+      buildPost({
+        facebook: "Also here",
+        instagram: "Caption",
+        image: "https://cdn.test/ad.MOV",
+      }),
+    /Instagram as a Reel/,
+  );
+});
+
 test("a JPEG link gives no warning", () => {
   const post = buildPost({
     instagram: "Caption",

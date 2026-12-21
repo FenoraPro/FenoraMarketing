@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fakeFetch, jpegBytes, pngBytes, resetFetch } from "./helpers.js";
-import { publishFacebook, publishInstagram, verifyJpeg } from "../src/publish.js";
+import {
+  ContainerPendingError,
+  publishFacebook,
+  publishInstagram,
+  verifyJpeg,
+} from "../src/publish.js";
 
 const config = { meta: { graphVersion: "v27.0" } };
 const page = { id: "123", accessToken: "page-token" };
@@ -83,6 +88,96 @@ test("Instagram reports a rejected container", async () => {
       basePost,
     ),
     /too wide/,
+  );
+});
+
+const reelPost = {
+  facebook: null,
+  instagram: "Reel caption",
+  image: "https://blob.test/ad.mp4",
+  alt: "Ignored for a Reel",
+};
+const igAccount = { pageId: "123", accessToken: "page-token", igUserId: "178" };
+
+test("a video post is published to Instagram as a Reel", async () => {
+  const responses = [
+    { body: { id: "container_v" } },
+    { body: { status_code: "IN_PROGRESS" } },
+    { body: { status_code: "FINISHED" } },
+    { body: { id: "media_v" } },
+    { body: { permalink: "https://www.instagram.com/reel/xyz/" } },
+  ];
+  let index = 0;
+  const calls = fakeFetch(() => responses[index++]);
+
+  const result = await publishInstagram(config, igAccount, reelPost, {
+    pollIntervalMs: 0,
+  });
+
+  assert.equal(result.id, "media_v");
+  assert.equal(result.url, "https://www.instagram.com/reel/xyz/");
+  assert.equal(calls.length, 5);
+  assert.match(calls[0].url, /\/178\/media$/);
+  assert.equal(calls[0].body.get("media_type"), "REELS");
+  assert.equal(calls[0].body.get("video_url"), "https://blob.test/ad.mp4");
+  assert.equal(calls[0].body.get("caption"), "Reel caption");
+  assert.equal(calls[0].body.get("share_to_feed"), "true");
+  assert.equal(calls[0].body.get("alt_text"), null);
+  assert.match(calls[3].url, /\/178\/media_publish$/);
+  assert.equal(calls[3].body.get("creation_id"), "container_v");
+});
+
+test("a Reel still processing comes back as pending", async () => {
+  const responses = [
+    { body: { id: "container_v" } },
+    ...Array.from({ length: 14 }, () => ({
+      body: { status_code: "IN_PROGRESS" },
+    })),
+  ];
+  let index = 0;
+  fakeFetch(() => responses[index++]);
+
+  let error;
+  try {
+    await publishInstagram(config, igAccount, reelPost, { pollIntervalMs: 0 });
+  } catch (caught) {
+    error = caught;
+  }
+  assert.ok(error instanceof ContainerPendingError);
+  assert.equal(error.containerId, "container_v");
+});
+
+test("a pending Reel resumes with its stored container", async () => {
+  const responses = [
+    { body: { status_code: "FINISHED" } },
+    { body: { id: "media_v" } },
+    { body: { permalink: "https://www.instagram.com/reel/xyz/" } },
+  ];
+  let index = 0;
+  const calls = fakeFetch(() => responses[index++]);
+
+  const result = await publishInstagram(config, igAccount, reelPost, {
+    containerId: "container_v",
+  });
+
+  assert.equal(result.id, "media_v");
+  assert.equal(calls.length, 3);
+  assert.match(calls[0].url, /\/container_v\?/);
+  assert.match(calls[1].url, /\/178\/media_publish$/);
+  assert.equal(calls[1].body.get("creation_id"), "container_v");
+});
+
+test("a rejected Reel gives a clear error", async () => {
+  const responses = [
+    { body: { id: "container_v" } },
+    { body: { status_code: "ERROR", status: "Unsupported video format." } },
+  ];
+  let index = 0;
+  fakeFetch(() => responses[index++]);
+
+  await assert.rejects(
+    publishInstagram(config, igAccount, reelPost, { pollIntervalMs: 0 }),
+    /Unsupported video format.*MP4 or MOV/,
   );
 });
 

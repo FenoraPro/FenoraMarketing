@@ -32,7 +32,8 @@ content/skills.md    the marketing and design skills, and how to start them
 test/                tests with a fake network
 ```
 
-No build step. No npm packages.
+No build step. One server package, `@vercel/blob`, signs direct uploads from
+the desk to Vercel Blob.
 
 ## Deploy in seven steps
 
@@ -109,8 +110,15 @@ Optional:
 | `FACEBOOK_PAGE_ID` | skip the Page picker |
 | `INSTAGRAM_ACCOUNT_ID` | pick the Instagram account by its id |
 | `PUBLIC_URL` | only if you use a custom domain |
+| `BLOB_READ_WRITE_TOKEN` | direct uploads in the desk; set automatically when a Vercel Blob store is connected |
 
 Redeploy after adding the variables.
+
+To turn on uploads: in Vercel open **Storage**, **Create**, **Blob**, and connect
+the store to this project for Production and Preview. Vercel adds
+`BLOB_READ_WRITE_TOKEN` itself. Redeploy after the store is connected. Without
+the store, the desk still accepts a public media URL; only the upload control
+is off.
 
 ### 6. Check the deployment
 
@@ -142,8 +150,16 @@ If you connect one, the other can share the same Page.
 
 - **Facebook**: the text for the Page. Leave it empty to skip Facebook.
 - **Instagram**: the caption. Leave it empty to skip Instagram.
-- **Image URL**: a public `https://` link. Instagram needs it.
-- **Alt text**: optional, used by Instagram.
+- **Upload video or image**: pick an MP4 or MOV video, or a JPEG photo. The
+  file goes from the browser straight to Vercel Blob and its public URL fills
+  the **Media URL** field. The upload shows progress. A video must be 3 seconds
+  to 15 minutes and up to 300 MB.
+- **Media URL**: a public `https://` link. Instagram needs it. You can paste a
+  link instead of uploading.
+- **Alt text**: optional, used by Instagram for a photo.
+
+A video post goes to Instagram as a Reel. Leave the Facebook text empty for a
+video; the desk rejects a video that also names Facebook.
 
 Saving makes a draft. **Publish** asks for confirmation, then sends it. Each
 platform reports its own result, and the result stays visible on the post. A
@@ -161,6 +177,11 @@ and **Publish now** sends it early.
   post is already being published."
 - **Remove** deletes the record here. A post that is already published stays
   on Facebook or Instagram.
+- A Reel can take longer to process than one publish request allows. When the
+  desk answers "Instagram is still processing the video", the container id is
+  kept on the post. Press **Publish** again in a minute, or let the next
+  schedule tick do it, and the same container is resumed. No second Reel is
+  made.
 
 ### Scheduled posts
 
@@ -185,6 +206,9 @@ checks for due posts whenever `POST /api/cron` is called.
   platform fails, the post becomes **Failed** or **Partly published** and is not
   retried on every tick. Fix the cause, then press **Publish** to retry only the
   platform that failed.
+- A Reel that is still processing holds no result. The post stays scheduled or
+  as a draft and the next tick resumes the same container. The tick reports
+  `"status": "processing"` for that post.
 - The Vercel Schedules live in `vercel.json` and target `/api/cron` on the
   production deployment. The GitHub workflow is on the `main` branch and calls
   `fenoramarketing.vercel.app`. If the site moves to another domain, update the
@@ -192,10 +216,14 @@ checks for due posts whenever `POST /api/cron` is called.
 
 ### Instagram rules
 
-- **JPEG only.** The app downloads the image and checks the bytes before it
-  calls Meta. PNG and WebP are rejected with a clear message.
-- Aspect ratio between 4:5 and 1.91:1. Square (1:1) always works.
-- Up to 8 MB.
+- **Photos: JPEG only.** The app downloads the image and checks the bytes
+  before it calls Meta. PNG and WebP are rejected with a clear message.
+- Photo aspect ratio between 4:5 and 1.91:1. Square (1:1) always works.
+- Photos up to 8 MB.
+- **Videos: Reels.** MP4 or MOV, H.264 or HEVC, 3 seconds to 15 minutes, up to
+  300 MB. The video URL must be public so Meta can download it. Uploaded files
+  sit in the public `ads/` folder of the Blob store and are reachable by link.
+  A Reel is posted with `share_to_feed=true`.
 
 ### Limits
 

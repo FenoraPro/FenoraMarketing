@@ -209,6 +209,17 @@ textarea {
   background: #fff;
 }
 
+.post-thumb.post-video {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--green-soft);
+}
+
 .button-link {
   display: inline-block;
   border-radius: 8px;
@@ -378,6 +389,10 @@ textarea {
 
 .muted {
   color: var(--muted);
+}
+
+.hint {
+  margin: -0.35rem 0 0;
 }
 
 @media (max-width: 560px) {

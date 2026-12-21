@@ -23,6 +23,8 @@ export function loadConfig(env = process.env) {
     sessionSecret: clean(env.SESSION_SECRET),
     uiPassword: clean(env.UI_PASSWORD),
     agentKey: clean(env.AGENT_API_KEY),
+    // Optional. Set by a Vercel Blob store connected to the project.
+    blobToken: clean(env.BLOB_READ_WRITE_TOKEN),
     dataFile: clean(env.DATA_FILE) || path.join(APP_DIR, ".data", "state.json"),
     redis: {
       url: clean(env.UPSTASH_REDIS_REST_URL) || clean(env.KV_REST_API_URL),

@@ -45,7 +45,10 @@
             <label>Name <input id="f-name" type="text" placeholder="Optional" /></label>
             <label>Facebook <textarea id="f-facebook" rows="4"></textarea></label>
             <label>Instagram <textarea id="f-instagram" rows="4"></textarea></label>
-            <label>Image URL <input id="f-image" type="url" placeholder="https://" /></label>
+            <label>Upload video or image <input id="f-file" type="file" accept="video/mp4,video/quicktime,image/jpeg" /></label>
+            <p id="upload-status" class="meta hint" role="status"></p>
+            <label>Media URL <input id="f-image" type="url" placeholder="https://" /></label>
+            <p class="meta hint">A video is posted to Instagram as a Reel: MP4 or MOV, 3 seconds to 15 minutes, up to 300 MB. A JPEG goes to Facebook or Instagram. The URL is filled in after an upload.</p>
             <label>Alt text <input id="f-alt" type="text" placeholder="Optional" /></label>
             <label>Schedule (UK time, optional) <input id="f-schedule" type="datetime-local" /></label>
             <div class="actions">

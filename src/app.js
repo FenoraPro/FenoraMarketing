@@ -1,3 +1,4 @@
+import { handleUpload } from "@vercel/blob/client";
 import {
   clearSessionCookie,
   readCookie,
@@ -11,7 +12,11 @@ import {
 import { HttpError } from "./http.js";
 import * as meta from "./meta.js";
 import { buildPost, postWarnings, ValidationError } from "./posts.js";
-import { publishFacebook, publishInstagram } from "./publish.js";
+import {
+  ContainerPendingError,
+  publishFacebook,
+  publishInstagram,
+} from "./publish.js";
 import { createStore } from "./store.js";
 
 const COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
@@ -121,6 +126,10 @@ export function createApp(config) {
         return json(res, 200, view(await store.load()));
       }
 
+      if (path === "/api/media/upload" && req.method === "POST") {
+        return await startUpload(req, res);
+      }
+
       if (path === "/api/posts" && req.method === "POST") {
         const post = buildPost(await readJson(req));
         await updateState((state) => {
@@ -168,6 +177,42 @@ export function createApp(config) {
       }
       console.error("Unhandled error:", err);
       return json(res, 500, { error: "Something went wrong. Check the Vercel logs." });
+    }
+  }
+
+  async function startUpload(req, res) {
+    if (!config.blobToken) {
+      return json(res, 503, {
+        error:
+          "Uploads are not set up yet. Add a Blob store in Vercel (Storage, Blob), then redeploy.",
+      });
+    }
+
+    const body = await readJson(req);
+    try {
+      const result = await handleUpload({
+        token: config.blobToken,
+        request: new Request(
+          `https://${req.headers.host || "localhost"}${req.url || "/api/media/upload"}`,
+          { method: "POST", headers: { "content-type": "application/json" } },
+        ),
+        body,
+        onBeforeGenerateToken: async (pathname) => {
+          if (!/^ads\/[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(String(pathname))) {
+            throw new Error("The upload path is not allowed.");
+          }
+          return {
+            allowedContentTypes: ["video/mp4", "video/quicktime", "image/jpeg"],
+            maximumSizeInBytes: 300 * 1024 * 1024,
+            addRandomSuffix: true,
+          };
+        },
+      });
+      return json(res, 200, result);
+    } catch (err) {
+      return json(res, 400, {
+        error: err?.message || "The upload could not start.",
+      });
     }
   }
 
@@ -350,6 +395,52 @@ export function createApp(config) {
         pending.map((platform) => runPlatform(config, state, post, platform)),
       );
 
+      const pendingRows = results.filter((result) => result.pending);
+      const finishedResults = results.filter((result) => !result.pending);
+
+      // A Reel container that is still processing holds no result yet. Keep
+      // its id on the post so the next publish call resumes it.
+      if (!finishedResults.length) {
+        let savedPost;
+        try {
+          savedPost = await updateState((next) => {
+            const target = next.posts.find((item) => item.id === id);
+            if (!target) return null;
+            target.pending = {
+              ...(target.pending || {}),
+              ...Object.fromEntries(
+                pendingRows.map((row) => [
+                  row.platform,
+                  { containerId: row.containerId },
+                ]),
+              ),
+            };
+            return target;
+          });
+        } catch (error) {
+          console.error("Could not save the upload progress:", error);
+          return {
+            status: 503,
+            body: {
+              pending: true,
+              error:
+                "Instagram is processing the video, but the progress could not be saved. Try again in a minute.",
+            },
+          };
+        }
+        if (!savedPost) {
+          return { status: 404, body: { error: "That post does not exist." } };
+        }
+        return {
+          status: 202,
+          body: {
+            pending: true,
+            message: pendingRows[0].error,
+            post: viewPost(savedPost),
+          },
+        };
+      }
+
       // Merge into the latest state, not the copy from before the network
       // calls. A post created in the meantime must not be lost. The post is
       // already public at this point, so wait longer than usual for the lock.
@@ -362,16 +453,25 @@ export function createApp(config) {
 
             target.results = [
               ...(target.results || []).filter((result) => result.ok),
-              ...results,
+              ...finishedResults,
             ];
-            target.status = target.results.every((result) => result.ok)
-              ? "published"
-              : target.results.some((result) => result.ok)
-                ? "partial"
-                : "failed";
+            const stillPending = { ...(target.pending || {}) };
+            for (const row of finishedResults) delete stillPending[row.platform];
+            for (const row of pendingRows) {
+              stillPending[row.platform] = { containerId: row.containerId };
+            }
+            target.pending = Object.keys(stillPending).length
+              ? stillPending
+              : null;
+            target.status =
+              target.results.every((result) => result.ok) && !target.pending
+                ? "published"
+                : target.results.some((result) => result.ok)
+                  ? "partial"
+                  : "failed";
             // A scheduled post is no longer waiting once it has been sent.
             // A failed send stays failed so it is not retried on every tick.
-            target.scheduledAt = null;
+            if (!target.pending) target.scheduledAt = null;
             if (target.results.some((result) => result.ok)) {
               target.publishedAt = target.publishedAt || new Date().toISOString();
             }
@@ -432,7 +532,12 @@ export function createApp(config) {
         const result = await publishPost(post.id);
         published.push({
           id: post.id,
-          status: result.status === 200 ? result.body.post.status : "skipped",
+          status:
+            result.status === 200
+              ? result.body.post.status
+              : result.status === 202
+                ? "processing"
+                : "skipped",
           ...(result.status !== 200 && result.body?.error
             ? { error: result.body.error }
             : {}),
@@ -501,6 +606,7 @@ export function createApp(config) {
         platforms: edited.platforms,
         scheduledAt: edited.scheduledAt,
         status: edited.scheduledAt ? "scheduled" : "draft",
+        pending: null,
         results: null,
         publishedAt: null,
       };
@@ -580,12 +686,23 @@ function runPlatform(config, state, post, platform) {
                 igUserId: page.instagram.id,
               },
               post,
+              { containerId: post.pending?.instagram?.containerId || null },
             );
         return { platform, ok: true, id: result.id, url: result.url || null, at: new Date().toISOString() };
       }
 
       throw new Error(`Unknown platform: ${platform}`);
     } catch (err) {
+      if (err instanceof ContainerPendingError) {
+        return {
+          platform,
+          ok: false,
+          pending: true,
+          containerId: err.containerId,
+          error: err.message,
+          at: new Date().toISOString(),
+        };
+      }
       return {
         platform,
         ok: false,

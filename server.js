@@ -107,7 +107,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("referrer-policy", "no-referrer");
     res.setHeader(
       "content-security-policy",
-      "default-src 'self'; img-src 'self' data: https:; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'self'; img-src 'self' data: https:; script-src 'self'; style-src 'self'; connect-src 'self' https://vercel.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     );
     res.end(body);
   } catch {

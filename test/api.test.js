@@ -618,6 +618,57 @@ test("a bad OAuth state is refused", async (t) => {
   );
 });
 
+test("an upload needs a session and a Blob store", async (t) => {
+  const app = await start(makeConfig());
+  t.after(() => app.close());
+
+  const body = JSON.stringify({
+    type: "blob.generate-client-token",
+    payload: { pathname: "ads/ad.mp4", clientPayload: null, multipart: false },
+  });
+
+  const anonymous = await fetch(`${app.base}/api/media/upload`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+  });
+  assert.equal(anonymous.status, 401);
+
+  const cookie = await signIn(app.base);
+  const noStore = await fetch(`${app.base}/api/media/upload`, {
+    method: "POST",
+    headers: { cookie, "content-type": "application/json" },
+    body,
+  });
+  assert.equal(noStore.status, 503);
+  assert.match((await noStore.json()).error, /Blob store/);
+});
+
+test("an upload token is issued for ads only", async (t) => {
+  const app = await start(
+    makeConfig({ blobToken: "vercel_blob_rw_store123_secret456" }),
+  );
+  t.after(() => app.close());
+  const cookie = await signIn(app.base);
+
+  const ask = (pathname) =>
+    fetch(`${app.base}/api/media/upload`, {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({
+        type: "blob.generate-client-token",
+        payload: { pathname, clientPayload: null, multipart: false },
+      }),
+    });
+
+  const ok = await ask("ads/1716-ad.mp4");
+  assert.equal(ok.status, 200);
+  assert.match((await ok.json()).clientToken, /^vercel_blob_client_store123_/);
+
+  assert.equal((await ask("images/ad.mp4")).status, 400);
+  assert.equal((await ask("ads/../x.mp4")).status, 400);
+});
+
 test("an unknown API path returns 404", async (t) => {
   const app = await start(makeConfig());
   t.after(() => app.close());

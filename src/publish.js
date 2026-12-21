@@ -1,7 +1,17 @@
+import { isVideoUrl } from "./posts.js";
 import { fetchBytes, formRequest, jsonRequest, multipartRequest } from "./http.js";
 
 const GRAPH = "https://graph.facebook.com";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Instagram is still processing a video container. Call publish again to resume. */
+export class ContainerPendingError extends Error {
+  constructor(containerId, message) {
+    super(message);
+    this.name = "ContainerPendingError";
+    this.containerId = containerId;
+  }
+}
 
 function isJpeg(buffer) {
   return (
@@ -51,25 +61,49 @@ export async function publishFacebook(config, page, post) {
   return { id: String(id), url: `https://www.facebook.com/${id}` };
 }
 
-export async function publishInstagram(config, account, post) {
-  await verifyJpeg(post.image);
-
+/**
+ * Publish a photo, or a video as a Reel. A Reel container can take longer than
+ * one request allows, so a still-processing container comes back as a
+ * ContainerPendingError. Pass its id in options.containerId to resume it
+ * instead of creating a second container.
+ */
+export async function publishInstagram(config, account, post, options = {}) {
   const version = config.meta.graphVersion;
   const user = `${GRAPH}/${version}/${account.igUserId}`;
+  const video = isVideoUrl(post.image);
 
-  const fields = { image_url: post.image, caption: post.instagram };
-  if (post.alt) fields.alt_text = post.alt;
+  let containerId = options.containerId || null;
+  if (!containerId) {
+    let fields;
+    if (video) {
+      fields = {
+        media_type: "REELS",
+        video_url: post.image,
+        caption: post.instagram,
+        share_to_feed: "true",
+      };
+    } else {
+      await verifyJpeg(post.image);
+      fields = { image_url: post.image, caption: post.instagram };
+      if (post.alt) fields.alt_text = post.alt;
+    }
 
-  const container = await formRequest(`${user}/media`, fields, {
-    token: account.accessToken,
+    const container = await formRequest(`${user}/media`, fields, {
+      token: account.accessToken,
+    });
+    if (!container?.id) throw new Error("Instagram did not return a container id.");
+    containerId = container.id;
+  }
+
+  await waitForContainer(config, account.accessToken, containerId, {
+    video,
+    attempts: video ? 14 : 10,
+    intervalMs: video ? (options.pollIntervalMs ?? 3000) : 2000,
   });
-  if (!container?.id) throw new Error("Instagram did not return a container id.");
-
-  await waitForContainer(config, account.accessToken, container.id);
 
   const published = await formRequest(
     `${user}/media_publish`,
-    { creation_id: container.id },
+    { creation_id: containerId },
     { token: account.accessToken },
   );
   const mediaId = published?.id;
@@ -89,7 +123,12 @@ export async function publishInstagram(config, account, post) {
   return { id: String(mediaId), url };
 }
 
-async function waitForContainer(config, token, containerId, attempts = 10) {
+async function waitForContainer(
+  config,
+  token,
+  containerId,
+  { video = false, attempts = 10, intervalMs = 2000 } = {},
+) {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const data = await jsonRequest(
       `${GRAPH}/${config.meta.graphVersion}/${containerId}?fields=status_code,status`,
@@ -98,11 +137,20 @@ async function waitForContainer(config, token, containerId, attempts = 10) {
     const code = data?.status_code;
     if (!code || code === "FINISHED" || code === "PUBLISHED") return;
     if (code === "ERROR" || code === "EXPIRED") {
+      const hint = video
+        ? "Check the video is an MP4 or MOV file, 3 seconds to 15 minutes and under 300 MB."
+        : "Use a JPEG between 4:5 and 1.91:1.";
       throw new Error(
-        `Instagram rejected the image: ${data?.status || code}. Use a JPEG between 4:5 and 1.91:1.`,
+        `Instagram rejected the ${video ? "video" : "image"}: ${data?.status || code}. ${hint}`,
       );
     }
-    await sleep(2000);
+    await sleep(intervalMs);
+  }
+  if (video) {
+    throw new ContainerPendingError(
+      containerId,
+      "Instagram is still processing the video. Press Publish again in a minute.",
+    );
   }
   throw new Error("Instagram is still processing the image. Try again in a moment.");
 }

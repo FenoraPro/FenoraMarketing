@@ -19,6 +19,10 @@ const node = (tag, props = {}, children = []) => {
 let state = { posts: [], accounts: null, demo: false };
 let view = "posts";
 let editingId = null;
+let uploading = false;
+
+const VIDEO_URL = /\.(mp4|mov|m4v|webm)(?:$|[?#])/i;
+const isVideoUrl = (url) => typeof url === "string" && VIDEO_URL.test(url);
 
 const UK_TZ = "Europe/London";
 
@@ -156,6 +160,7 @@ function openComposer(post = null) {
   $("f-image").value = post?.image || "";
   $("f-alt").value = post?.alt || "";
   $("f-schedule").value = isoToUkWall(post?.scheduledAt);
+  $("upload-status").textContent = "";
   $("composer").hidden = false;
   syncComposerButton();
   $("f-facebook").focus();
@@ -163,9 +168,87 @@ function openComposer(post = null) {
 
 function closeComposer() {
   editingId = null;
+  uploading = false;
   $("composer").reset();
+  $("upload-status").textContent = "";
   $("composer").hidden = true;
   syncComposerButton();
+}
+
+// Ask the desk for a short-lived upload token, then send the file straight to
+// Vercel Blob. The file never passes through the desk server.
+function uploadMedia(file, onProgress) {
+  const clean =
+    (file.name || "upload")
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(-80) || "upload";
+  const pathname = `ads/${crypto.randomUUID()}-${clean}`;
+
+  return fetch("/api/media/upload", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      type: "blob.generate-client-token",
+      payload: { pathname, clientPayload: null, multipart: false },
+    }),
+  })
+    .then(async (response) => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.clientToken) {
+        throw new Error(
+          data.error || `The upload could not start (${response.status}).`,
+        );
+      }
+      return data.clientToken;
+    })
+    .then(
+      (clientToken) =>
+        new Promise((resolve, reject) => {
+          const storeId = clientToken.split("_")[3];
+          const xhr = new XMLHttpRequest();
+          xhr.open(
+            "PUT",
+            `https://vercel.com/api/blob/?pathname=${encodeURIComponent(pathname)}`,
+          );
+          xhr.setRequestHeader("authorization", `Bearer ${clientToken}`);
+          xhr.setRequestHeader("x-vercel-blob-store-id", storeId);
+          xhr.setRequestHeader("x-api-version", "13");
+          xhr.setRequestHeader("x-add-random-suffix", "1");
+          xhr.setRequestHeader(
+            "x-content-type",
+            file.type || "application/octet-stream",
+          );
+          xhr.setRequestHeader("x-vercel-blob-access", "public");
+          xhr.upload.addEventListener("progress", (event) => {
+            if (event.lengthComputable) onProgress(event.loaded / event.total);
+          });
+          xhr.addEventListener("load", () => {
+            let data = {};
+            try {
+              data = JSON.parse(xhr.responseText);
+            } catch {
+              // Not JSON: the status code gives the error below.
+            }
+            if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+              resolve(data);
+            } else {
+              reject(
+                new Error(
+                  data?.error?.message || `The upload failed (${xhr.status}).`,
+                ),
+              );
+            }
+          });
+          xhr.addEventListener("error", () =>
+            reject(
+              new Error("The upload failed. Check your connection and try again."),
+            ),
+          );
+          xhr.send(file);
+        }),
+    );
 }
 
 function platformText(post) {
@@ -246,6 +329,14 @@ function renderPosts() {
           const result = await api(`/api/posts/${post.id}/publish`, {
             method: "POST",
           });
+          if (result.pending) {
+            notice(
+              result.message ||
+                "Instagram is still processing the video. Press Publish again in a minute.",
+            );
+            await load();
+            return;
+          }
           const updated = result.post;
           const failed = (updated.results || []).find((row) => !row.ok);
 
@@ -338,7 +429,10 @@ function renderPosts() {
       );
     }
     if (post.image) {
-      body.append(node("h3", { text: "Image" }), node("div", { text: post.image }));
+      body.append(
+        node("h3", { text: isVideoUrl(post.image) ? "Video" : "Image" }),
+        node("div", { text: post.image }),
+      );
     }
     for (const warning of post.warnings || []) {
       body.append(node("p", { class: "warn", text: warning }));
@@ -361,6 +455,9 @@ function renderPosts() {
 }
 
 function posterThumb(post) {
+  if (isVideoUrl(post.image)) {
+    return node("div", { class: "post-thumb post-video", text: "Video" });
+  }
   const thumb = node("img", {
     class: "post-thumb",
     src: imageSrc(post.image),
@@ -591,8 +688,35 @@ $("cancel").addEventListener("click", () => {
 
 $("f-schedule").addEventListener("input", syncComposerButton);
 
+$("f-file").addEventListener("change", async () => {
+  const file = $("f-file").files?.[0];
+  const status = $("upload-status");
+  if (!file) return;
+  const button = submitButton();
+  uploading = true;
+  status.textContent = "Uploading… 0%";
+  setBusy(button, true);
+  try {
+    const blob = await uploadMedia(file, (fraction) => {
+      status.textContent = `Uploading… ${Math.round(fraction * 100)}%`;
+    });
+    $("f-image").value = blob.url;
+    status.textContent = `Uploaded ${file.name}. The media URL is filled in.`;
+    notice("");
+  } catch (error) {
+    status.textContent = "";
+    $("f-file").value = "";
+    notice(error.message, true);
+  } finally {
+    uploading = false;
+    setBusy(button, false);
+    syncComposerButton();
+  }
+});
+
 $("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (uploading) return;
   const button = event.submitter;
   const editing = editingId;
   const scheduleValue = $("f-schedule").value;

@@ -6,6 +6,12 @@ export const LIMITS = {
 };
 
 const NON_JPEG = /\.(png|webp|gif|avif|heic|bmp|tiff)$/i;
+const VIDEO = /\.(mp4|mov|m4v|webm)(?:$|[?#])/i;
+
+/** True when the media URL points at a video file. */
+export function isVideoUrl(url) {
+  return typeof url === "string" && VIDEO.test(url);
+}
 const ISO_SCHEDULE =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
 
@@ -83,10 +89,13 @@ export function buildPost(input, now = new Date(), { allowPastSchedule = false }
     problems.push("The Instagram caption is longer than 2,200 characters.");
   }
   if (instagram && !image) {
-    problems.push("Instagram needs an image URL.");
+    problems.push("Instagram needs an image URL or a video URL.");
   }
   if (image && !/^https:\/\//i.test(image)) {
-    problems.push("The image URL must start with https://.");
+    problems.push("The media URL must start with https://.");
+  }
+  if (isVideoUrl(image) && facebook) {
+    problems.push("Video posts go to Instagram as a Reel. Leave the Facebook text empty.");
   }
   if (schedule.error) problems.push(schedule.error);
   if (
@@ -114,6 +123,7 @@ export function buildPost(input, now = new Date(), { allowPastSchedule = false }
     platforms,
     scheduledAt: schedule.value,
     status: schedule.value ? "scheduled" : "draft",
+    pending: null,
     results: null,
     createdAt: now.toISOString(),
     publishedAt: null,
@@ -128,7 +138,12 @@ function defaultName(now) {
 /** Warnings the UI shows before publishing. */
 export function postWarnings(post) {
   const warnings = [];
-  if (post.instagram && post.image && NON_JPEG.test(post.image)) {
+  if (
+    post.instagram &&
+    post.image &&
+    !isVideoUrl(post.image) &&
+    NON_JPEG.test(post.image)
+  ) {
     warnings.push("Instagram accepts JPEG only. This image link is not a .jpg.");
   }
   return warnings;
