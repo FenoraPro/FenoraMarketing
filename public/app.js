@@ -215,7 +215,11 @@ function uploadMedia(file, onProgress) {
           xhr.setRequestHeader("authorization", `Bearer ${clientToken}`);
           xhr.setRequestHeader("x-vercel-blob-store-id", storeId);
           xhr.setRequestHeader("x-api-version", "13");
-          xhr.setRequestHeader("x-add-random-suffix", "1");
+          xhr.setRequestHeader(
+            "x-api-blob-request-id",
+            `${storeId}:${Date.now()}:${Math.random().toString(16).slice(2)}`,
+          );
+          xhr.setRequestHeader("x-api-blob-request-attempt", "0");
           xhr.setRequestHeader(
             "x-content-type",
             file.type || "application/octet-stream",
@@ -234,9 +238,13 @@ function uploadMedia(file, onProgress) {
             if (xhr.status >= 200 && xhr.status < 300 && data.url) {
               resolve(data);
             } else {
+              const message =
+                data?.error?.message || `The upload failed (${xhr.status}).`;
               reject(
                 new Error(
-                  data?.error?.message || `The upload failed (${xhr.status}).`,
+                  /private store/i.test(message)
+                    ? "Uploads need a public Blob store. In Vercel, create a Blob store with Public access and connect it to this project."
+                    : message,
                 ),
               );
             }

@@ -114,8 +114,10 @@ Optional:
 
 Redeploy after adding the variables.
 
-To turn on uploads: in Vercel open **Storage**, **Create**, **Blob**, and connect
-the store to this project for Production and Preview. Vercel adds
+To turn on uploads: in Vercel open **Storage**, **Create**, **Blob**, choose
+**Public** access, and connect the store to this project for Production (and
+Preview if you want). The access mode cannot be changed after the store is
+made, and Instagram can only fetch a public file. Vercel adds
 `BLOB_READ_WRITE_TOKEN` itself. Redeploy after the store is connected. Without
 the store, the desk still accepts a public media URL; only the upload control
 is off.
