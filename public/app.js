@@ -700,10 +700,8 @@ $("f-file").addEventListener("change", async () => {
   const file = $("f-file").files?.[0];
   const status = $("upload-status");
   if (!file) return;
-  const button = submitButton();
   uploading = true;
   status.textContent = "Uploading… 0%";
-  setBusy(button, true);
   try {
     const blob = await uploadMedia(file, (fraction) => {
       status.textContent = `Uploading… ${Math.round(fraction * 100)}%`;
@@ -712,19 +710,21 @@ $("f-file").addEventListener("change", async () => {
     status.textContent = `Uploaded ${file.name}. The media URL is filled in.`;
     notice("");
   } catch (error) {
-    status.textContent = "";
+    status.textContent = error.message;
     $("f-file").value = "";
     notice(error.message, true);
   } finally {
     uploading = false;
-    setBusy(button, false);
     syncComposerButton();
   }
 });
 
 $("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (uploading) return;
+  if (uploading) {
+    notice("The file is still uploading. Wait for the upload to finish.", true);
+    return;
+  }
   const button = event.submitter;
   const editing = editingId;
   const scheduleValue = $("f-schedule").value;

@@ -94,8 +94,11 @@ export function buildPost(input, now = new Date(), { allowPastSchedule = false }
   if (image && !/^https:\/\//i.test(image)) {
     problems.push("The media URL must start with https://.");
   }
-  if (isVideoUrl(image) && facebook) {
-    problems.push("Video posts go to Instagram as a Reel. Leave the Facebook text empty.");
+  const video = isVideoUrl(image);
+  if (video && !instagram) {
+    problems.push(
+      "A video is posted to Instagram as a Reel. Add the Instagram caption.",
+    );
   }
   if (schedule.error) problems.push(schedule.error);
   if (
@@ -107,8 +110,10 @@ export function buildPost(input, now = new Date(), { allowPastSchedule = false }
   }
   if (problems.length) throw new ValidationError(problems);
 
+  // A video goes to Instagram only. Any Facebook text stays on the post but
+  // is not used, so a pasted caption in both boxes never blocks a save.
   const platforms = [];
-  if (facebook) platforms.push("facebook");
+  if (facebook && !video) platforms.push("facebook");
   if (instagram) platforms.push("instagram");
 
   const name = text(input.name).slice(0, 120) || defaultName(now);
@@ -145,6 +150,11 @@ export function postWarnings(post) {
     NON_JPEG.test(post.image)
   ) {
     warnings.push("Instagram accepts JPEG only. This image link is not a .jpg.");
+  }
+  if (isVideoUrl(post.image) && post.facebook) {
+    warnings.push(
+      "A video is posted to Instagram as a Reel. The Facebook text is not used.",
+    );
   }
   return warnings;
 }

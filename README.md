@@ -160,8 +160,9 @@ If you connect one, the other can share the same Page.
   link instead of uploading.
 - **Alt text**: optional, used by Instagram for a photo.
 
-A video post goes to Instagram as a Reel. Leave the Facebook text empty for a
-video; the desk rejects a video that also names Facebook.
+A video post goes to Instagram as a Reel. If the Facebook box also has text,
+the desk keeps it on the post and shows a warning, but posts the video to
+Instagram only. A video needs an Instagram caption.
 
 Saving makes a draft. **Publish** asks for confirmation, then sends it. Each
 platform reports its own result, and the result stays visible on the post. A
