@@ -3,8 +3,10 @@
 Twelve posts for Facebook and Instagram, designed on 29 December 2026 from two
 reference moodboards and the Fenora app screenshots the user supplied that day.
 
-- **Status:** all 12 are drafts in the desk for both Facebook and Instagram.
-  Nothing is scheduled and nothing is published by this work.
+- **Status:** all 12 are drafts in the desk for both Facebook and Instagram
+  (top of the desk, L01 to L12). The desk holds 70 posts after seeding: 33
+  drafts, the 5 existing scheduled posts and 32 published posts. Nothing is
+  scheduled and nothing is published by this work.
 - **Images:** `public/campaigns/looks/<slug>.jpg`, served at
   `https://fenoramarketing.vercel.app/campaigns/looks/<slug>.jpg`.
 - **Spec for every post:** 1080 × 1350 px, 4:5 JPEG, 53 to 430 KB.
@@ -62,7 +64,7 @@ bold tight General Sans.
 | Product graphics | The tilt and turn drawing card, the CRM pipeline screen, the properties panel and the dashboard were rebuilt as crisp vector graphics from the user's screenshots of 29 December 2026. L04, L07 and L12 use the rebuilt drawing and pipeline screens. The rebuilt properties panel and dashboard were kept as spare working assets and are not used in the 12. |
 | Photographs | Owned Fenora library photographs: joiner at the bench (L01), fitter drilling (L05, L06 and avatars), timber window and sunroom (avatars). |
 | Decorative 3D | Fuzzy orange window, contour waves, frosted orb and glossy heart were generated for this campaign with the built-in image generator. They are decorative only and make no product claim. |
-| Copy on the poster | Short, plain, no exclamation marks, no em dashes. No invented numbers. |
+| Copy on the poster | Short and plain, no exclamation marks, no invented numbers. L02 joins ONCE and QUOTE IT with a long dash, as in the reference banner. |
 
 ## The 12 posts
 
@@ -115,7 +117,9 @@ Copy, alt text and the `looks/<slug>.jpg` path for each post are in
 | Exclamation marks, emoji, em dashes | none in captions or alt text | none |
 | Instagram copy | 4 to 6 lowercase hashtags at the end, "Link in bio." | 6 hashtags, no URL |
 | Facebook copy | 0 to 2 lowercase hashtags, link allowed | 2 hashtags, one link |
-| Alt text | describes the poster | 260 to 430 characters each |
+| Alt text | describes the poster | 240 to 472 characters each |
+| Live images | HTTP 200, image/jpeg, 30 KB to 1 MB | all 12 pass |
+| Desk read-back | 12 drafts, both platforms, no warnings | 12 drafts found at the top of the desk, 70 posts in total (33 drafts, 5 scheduled, 32 published), existing schedule untouched |
 | Published or scheduled by this work | none | drafts only |
 
 `scripts/seed-looks-posts.mjs` runs the copy checks, fetches all 12 live image
