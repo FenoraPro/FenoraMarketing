@@ -9,7 +9,7 @@ reference moodboards and the Fenora app screenshots the user supplied that day.
   scheduled and nothing is published by this work.
 - **Images:** `public/campaigns/looks/<slug>.jpg`, served at
   `https://fenoramarketing.vercel.app/campaigns/looks/<slug>.jpg`.
-- **Spec for every post:** 1080 × 1350 px, 4:5 JPEG, 53 to 430 KB.
+- **Spec for every post:** 1080 × 1350 px, 4:5 JPEG, 53 to 431 KB.
 
 ## The brief
 
@@ -47,7 +47,7 @@ bold tight General Sans.
 | Key | Reference tile | Fenora post |
 | --- | --- | --- |
 | L06 | Rounded photo card with call controls and participant chips | Rounded photograph of the fitter, four action buttons (call, message, accept, decline), chips for Quote Q-1012 Sent and Site survey Booked |
-| L07 | Cream tile with dark phone corner and app icons | Pine phone on cream with Fenora, Jobs (Monday 30) and CRM app tiles, above the rebuilt CRM pipeline screen, headline In the office. On site. Same record. |
+| L07 | Cream tile with dark phone corner and app icons | Pine phone on cream with Fenora, Jobs (Monday 30) and CRM app tiles, above the rebuilt dashboard and the top of the rebuilt CRM pipeline, headline In the office. On site. Same record. |
 | L08 | Lime tile with avatars, plus circle and Join People | Lime poster, One job. One team., avatars, plus circle and Join the team |
 | L09 | Cream logo tile | Cream tile with the Fenora mark and wordmark, the one-line description and a lime pill reading 60 days free, no card |
 | L10 | Forest green poster, stacked white and lime type, glass orb, meti.com | Pine poster, Beyond Guesswork, frosted glass orb with a lime Fenora mark, fenora.pro |
@@ -61,8 +61,8 @@ bold tight General Sans.
 | Typefaces | Switzer (series A, weights 500 to 800) and General Sans (series B, weights 500 to 700), both free Fontshare licences. No other typeface. |
 | Colours | Ember: ink `#0F0F0D`, espresso `#170E0A`, paper `#FAF9F5`, warm paper `#F6F4EE`, butter `#F2CB47`, golden `#F4C430`, signal red `#D2332A`. Citrus: pine `#0B2B24`, lifted pine `#15503D`, lime `#D9F03F`, cream `#FBF6EA`, cream tile `#F4F2E6`, paper white `#FAF9F5`. |
 | Brand marks | Fenora F mark and Fenora Pro wordmark from the product logo files, recoloured per poster. No lockup is redrawn. |
-| Product graphics | The tilt and turn drawing card, the CRM pipeline screen, the properties panel and the dashboard were rebuilt as crisp vector graphics from the user's screenshots of 29 December 2026. L04, L07 and L12 use the rebuilt drawing and pipeline screens. The rebuilt properties panel and dashboard were kept as spare working assets and are not used in the 12. |
-| Photographs | Owned Fenora library photographs: joiner at the bench (L01), fitter drilling (L05, L06 and avatars), timber window and sunroom (avatars). |
+| Product graphics | The tilt and turn drawing card, the CRM pipeline screen, the properties panel and the dashboard were rebuilt as crisp vector graphics from the user's screenshots of 29 December 2026. L04 and L12 use the rebuilt drawing card, L07 uses the rebuilt dashboard and pipeline screens. The rebuilt properties panel was kept as a spare working asset and is not used in the 12. |
+| Photographs | Owned Fenora library photographs: joiner at the bench (L01 and one avatar), fitter drilling (L05, L06 and one avatar), timber window (one avatar). |
 | Decorative 3D | Fuzzy orange window, contour waves, frosted orb and glossy heart were generated for this campaign with the built-in image generator. They are decorative only and make no product claim. |
 | Copy on the poster | Short and plain, no exclamation marks, no invented numbers. L02 joins ONCE and QUOTE IT with a long dash, as in the reference banner. |
 
@@ -76,7 +76,7 @@ bold tight General Sans.
 | L04 | L04 · One entry. | The drawing, the price and the order come from one entry. / THE QUOTATION | Cream card, ember panel, rebuilt drawing screen, butter spark, arrow | `04-one-entry.jpg` |
 | L05 | L05 · See the drawing. | SEE THE DRAWING / STEP INSIDE THE WORKSHOP | Warm fitter photo, stacked golden type | `05-see-the-drawing.jpg` |
 | L06 | L06 · The same job. | Quote Q-1012, Sent · £1,907.26 / Site survey, Booked · Thu 09:00 | Rounded fitter photo card, four action buttons, two chips | `06-the-same-job.jpg` |
-| L07 | L07 · In the office. On site. | In the office. On site. Same record. | Cream tile, pine phone, app tiles, rebuilt CRM pipeline screen | `07-in-the-office-on-site.jpg` |
+| L07 | L07 · In the office. On site. | In the office. On site. Same record. | Cream tile, pine phone, app tiles, rebuilt dashboard and CRM pipeline screens | `07-in-the-office-on-site.jpg` |
 | L08 | L08 · Join the team. | One job. One team. / Join the team | Lime poster, avatars, plus circle, pill row | `08-join-the-team.jpg` |
 | L09 | L09 · This is Fenora. | fenora PRO / Software for the businesses that make and fit windows and doors. / 60 DAYS FREE · NO CARD | Cream logo tile, soft lime glow | `09-this-is-fenora.jpg` |
 | L10 | L10 · Beyond guesswork. | Beyond Guesswork | Pine poster, stacked type, glass orb with lime Fenora mark | `10-beyond-guesswork.jpg` |
@@ -102,15 +102,17 @@ Copy, alt text and the `looks/<slug>.jpg` path for each post are in
 - Facebook: 2 lowercase hashtags at the end, with the trial link
   `https://fenora.pro/welcome?trial=1`.
 - Alt text describes the poster, its readable text and the footer.
-- The poster art is sample UI data from the user's own screenshots (Q-1012,
-  £1,907.26). Captions do not present it as a customer result or a statistic.
+- The poster art uses the sample UI data from the user's own screenshots,
+  including the quote Q-1012 and £1,907.26, and the names and figures shown
+  on the rebuilt dashboard and pipeline cards. Captions do not present these
+  as a customer result or a statistic.
 
 ## Checks
 
 | Rule | Limit | Result |
 | --- | --- | --- |
 | Posts | 12 drafts, Facebook and Instagram | 12 drafts created by `scripts/seed-looks-posts.mjs` |
-| Image | 1080 × 1350, 4:5 JPEG, 30 KB to 1 MB | all 12 pass, 53 to 430 KB |
+| Image | 1080 × 1350, 4:5 JPEG, 30 KB to 1 MB | all 12 pass, 53 to 431 KB |
 | Fonts | Switzer and General Sans only | registered weights, no other family |
 | References | one card or tile of the two references per post | 5 ember cards, 7 citrus tiles, layouts matched |
 | Brand marks | Fenora mark and wordmark on every poster | every poster |
@@ -135,6 +137,8 @@ network access.
   Instagram copy for each poster.
 - `content/campaigns/looks.md` — this book.
 - `scripts/seed-looks-posts.mjs` — validates and creates or updates the drafts.
-- `.data/looks-work/` — local work folder (untracked): `ui.cjs` rebuilds the
-  dark product screens, `render.cjs` renders the 12 posters, `previews/` holds
-  360 px previews and the contact sheet.
+- `.data/looks-work/` — local work folder (untracked): `lib.cjs` holds the
+  drawing helpers, `ui.cjs` rebuilds the dark product screens into `ui/`,
+  `render.cjs` renders the 12 posters straight into `public/campaigns/looks/`,
+  `assets/` and `fontlib/` hold the prepared images and the two typefaces, and
+  `previews/` holds 360 px previews and the contact sheet.
