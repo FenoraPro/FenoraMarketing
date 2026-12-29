@@ -108,6 +108,11 @@ invented.
   with falling snow, hanging baubles, snow banks and trade jokes. Scheduled
   for 23 to 25 December at 08:00, 17:30 and 21:00 UK time. Full system in
   `content/campaigns/christmas.md`.
+- **Looks series (29 December 2026):** L01 to L12. A reference-led set the
+  user asked for directly: two visual references rebuilt one for one around
+  Fenora, with the user's app screenshots, owned photographs, Switzer and
+  General Sans, and decorative 3D shapes. An explicit exception to the clean
+  poster grammar. Full system in `content/campaigns/looks.md`.
 
 ## 12. Goals and content pillars
 
@@ -126,3 +131,5 @@ invented.
   posters), Break Room paused, goal set to trial sign-ups.
 - 1.2 (18 Dec 2026): clean campaign N01 to N14 scheduled 18 to 22 December;
   Christmas special X01 to X09 added and scheduled 23 to 25 December.
+- 1.3 (29 Dec 2026): Looks series L01 to L12 added as drafts, a reference-led
+  departure from the clean poster grammar.
