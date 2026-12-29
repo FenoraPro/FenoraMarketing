@@ -3,10 +3,12 @@
 Twelve posts for Facebook and Instagram, designed on 29 December 2026 from two
 reference moodboards and the Fenora app screenshots the user supplied that day.
 
-- **Status:** all 12 are drafts in the desk for both Facebook and Instagram
-  (top of the desk, L01 to L12). The desk holds 70 posts after seeding: 33
-  drafts, the 5 existing scheduled posts and 32 published posts. Nothing is
-  scheduled and nothing is published by this work.
+- **Status (29 December 2026):** all 12 were seeded as drafts. On the user's
+  instruction that evening, L01 to L03 were published to Facebook and
+  Instagram at once, and L04 to L12 were scheduled, three a day at 08:00,
+  12:30 and 17:30 UK time, on 30 and 31 December 2026 and 1 January 2027.
+  Those three days had no scheduled posts. The desk holds 70 posts: 21
+  drafts, 14 scheduled (9 Looks plus the 5 reel reposts) and 35 published.
 - **Images:** `public/campaigns/looks/<slug>.jpg`, served at
   `https://fenoramarketing.vercel.app/campaigns/looks/<slug>.jpg`.
 - **Spec for every post:** 1080 × 1350 px, 4:5 JPEG, 53 to 431 KB.
@@ -86,6 +88,49 @@ bold tight General Sans.
 Copy, alt text and the `looks/<slug>.jpg` path for each post are in
 `content/campaigns/looks.json`.
 
+## Publishing and schedule
+
+On 29 December 2026 the user asked to publish the first ones now and to
+schedule the rest, three a day, on days that had no scheduled posts. The desk
+stores `scheduledAt` in UTC. December and January are GMT, so UK time and UTC
+are the same.
+
+### Published now, 29 December 2026
+
+| Key | Name | Published (UTC) | Facebook | Instagram |
+| --- | --- | --- | --- | --- |
+| L01 | L01 · Quote it once. | 20:24 | [post](https://www.facebook.com/1345158608669717_122147470791466576) | [post](https://www.instagram.com/p/Dhi7dzDDXku/) |
+| L02 | L02 · Draw it once, quote it. | 20:24 | [post](https://www.facebook.com/1345158608669717_122147470887466576) | [post](https://www.instagram.com/p/Dhi7fxBjQPj/) |
+| L03 | L03 · Every stage. One record. | 20:25 | [post](https://www.facebook.com/1345158608669717_122147471001466576) | [post](https://www.instagram.com/p/Dhi7g6tjYmq/) |
+
+Both platforms reported success for all three on the first publish call.
+
+### Scheduled, three a day
+
+| Key | Name | Day | UK time | `scheduledAt` |
+| --- | --- | --- | --- | --- |
+| L04 | L04 · One entry. | Wed 30 Dec 2026 | 08:00 | `2026-12-30T08:00:00Z` |
+| L05 | L05 · See the drawing. | Wed 30 Dec 2026 | 12:30 | `2026-12-30T12:30:00Z` |
+| L06 | L06 · The same job. | Wed 30 Dec 2026 | 17:30 | `2026-12-30T17:30:00Z` |
+| L07 | L07 · In the office. On site. | Thu 31 Dec 2026 | 08:00 | `2026-12-31T08:00:00Z` |
+| L08 | L08 · Join the team. | Thu 31 Dec 2026 | 12:30 | `2026-12-31T12:30:00Z` |
+| L09 | L09 · This is Fenora. | Thu 31 Dec 2026 | 17:30 | `2026-12-31T17:30:00Z` |
+| L10 | L10 · Beyond guesswork. | Fri 1 Jan 2027 | 08:00 | `2027-01-01T08:00:00Z` |
+| L11 | L11 · Enquiry to fitting. | Fri 1 Jan 2027 | 12:30 | `2027-01-01T12:30:00Z` |
+| L12 | L12 · Drawn and priced. | Fri 1 Jan 2027 | 17:30 | `2027-01-01T17:30:00Z` |
+
+- These are the desk's three daily slots from `content/style.md`. No day has
+  more than three posts, and none of the three days had a scheduled post.
+- The 5 reel reposts stay as they were: 7, 10, 21 and 24 January and
+  7 February 2027, all at 12:30 UTC.
+- The desk publishes a due post when `POST /api/cron` runs: the Vercel
+  Schedules every 15 minutes and at 08:00, 12:30, 14:00, 17:30 and 18:00 UK
+  time, plus the GitHub Actions backup every five minutes. Allow for the
+  timer jitter.
+- If a platform fails on a tick, the post shows Failed or Partly published and
+  is not retried on each tick. Press Publish on that post to retry only the
+  platform that failed.
+
 ## Copy rules applied
 
 - British English. No exclamation marks, no emoji, no em dashes in captions or
@@ -121,8 +166,9 @@ Copy, alt text and the `looks/<slug>.jpg` path for each post are in
 | Facebook copy | 0 to 2 lowercase hashtags, link allowed | 2 hashtags, one link |
 | Alt text | describes the poster | 240 to 472 characters each |
 | Live images | HTTP 200, image/jpeg, 30 KB to 1 MB | all 12 pass |
-| Desk read-back | 12 drafts, both platforms, no warnings | 12 drafts found at the top of the desk, 70 posts in total (33 drafts, 5 scheduled, 32 published), existing schedule untouched |
-| Published or scheduled by this work | none | drafts only |
+| Desk read-back after seeding | 12 drafts, both platforms, no warnings | 12 drafts found at the top of the desk, 70 posts in total (33 drafts, 5 scheduled, 32 published), existing schedule untouched |
+| Desk read-back after publishing and scheduling | user-approved publish and schedule | L01 to L03 published on both platforms; L04 to L12 scheduled; 70 posts in total (21 drafts, 14 scheduled, 35 published); reel reposts unchanged |
+| Published or scheduled by the seeder | none | drafts only; publishing and scheduling were done through the desk API on the user's instruction |
 
 `scripts/seed-looks-posts.mjs` runs the copy checks, fetches all 12 live image
 URLs to check HTTP 200, image/jpeg and file size, creates or updates the drafts
