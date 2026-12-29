@@ -5,7 +5,7 @@ reference moodboards and the Fenora app screenshots the user supplied that day.
 
 - **Status (29 December 2026):** all 12 were seeded as drafts. On the user's
   instruction that evening, L01 to L03 were published to Facebook and
-  Instagram at once, and L04 to L12 were scheduled, three a day at 08:00,
+  Instagram straight away, and L04 to L12 were scheduled, three a day at 08:00,
   12:30 and 17:30 UK time, on 30 and 31 December 2026 and 1 January 2027.
   Those three days had no scheduled posts. The desk holds 70 posts: 21
   drafts, 14 scheduled (9 Looks plus the 5 reel reposts) and 35 published.
@@ -156,7 +156,7 @@ Both platforms reported success for all three on the first publish call.
 
 | Rule | Limit | Result |
 | --- | --- | --- |
-| Posts | 12 drafts, Facebook and Instagram | 12 drafts created by `scripts/seed-looks-posts.mjs` |
+| Posts seeded | 12 drafts, Facebook and Instagram | 12 drafts created by `scripts/seed-looks-posts.mjs` |
 | Image | 1080 × 1350, 4:5 JPEG, 30 KB to 1 MB | all 12 pass, 53 to 431 KB |
 | Fonts | Switzer and General Sans only | registered weights, no other family |
 | References | one card or tile of the two references per post | 5 ember cards, 7 citrus tiles, layouts matched |
